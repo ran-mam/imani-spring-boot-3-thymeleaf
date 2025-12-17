@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+    xmlns:sec="https://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
+
+<head>
+    <title>Home</title>
+    <th:block th:replace="~{fragmentsLibrary/head :: heads}"></th:block>
+</head>
+<style>
+    body {
+        margin: 0;
+        padding: 0;
+        background-repeat: no-repeat;
+        background-size: cover;
+        background-position: center;
+        backdrop-filter: blur(4px);
+    }
+
+    .main-title {
+        height: 100vh;
+    }
+
+    .title {
+        font-size: 6rem;
+    }
+
+    .logo {
+        top: -2rem;
+    }
+</style>
+
+<th:block th:if="${theme == null}">
+
+    <body style="background-image: url(/img/orange-black.jpg);">
+        <div class="main m-3">
+            <div class="d-flex align-items-center">
+                <!-- logo -->
+                <div class="position-relative">
+                    <img th:src="@{/img/red-hat-logo.png}" class="position-absolute logo" width="100px">
+                </div>
+                <!-- logo -->
+                <div class="d-flex gap-3 ms-auto" sec:authorize="!isAuthenticated()">
+                    <a class="btn btn-light" href="/guess/imani">Continuez en tant qu'invité</a>
+                    <a class="btn btn-light" href="/login">Connectez vous</a>
+                </div>
+
+                <a sec:authorize="isAuthenticated()" class="btn btn-dark ms-auto" href="/acceuil">Acceuil</a>
+            </div>
+            <div class="main-title d-flex flex-column justify-content-center px-5 text-white">
+                <span class="title text-center">IMANI</span>
+                <p class="text-center">
+                    Lorem ipsum dolor sit amet consectetur adipisicing elit. Maxime commodi possimus rem eos sapiente
+                    velit
+                    est dolorum? Architecto culpa sunt ex tenetur ullam, repellat similique, quisquam praesentium, totam
+                    voluptates autem.
+                </p>
+            </div>
+        </div>
+    </body>
+</th:block>
+
+<th:block th:if="${theme != null}">
+    <body th:style="'background-image: url('+${theme.backgroundImage}+')'">
+        <div class="main m-3">
+            <div class="d-flex align-items-center">
+                <!-- logo -->
+                <div class="position-relative">
+                    <img th:src="@{${theme.logo}}" class="position-absolute logo" width="100px">
+                </div>
+                <!-- logo -->
+                <div class="d-flex gap-3 ms-auto" sec:authorize="!isAuthenticated()">
+                    <a th:style="'background:'+${theme.buttonColor}+';color:'+${theme.textColorButton}" class="btn"
+                        href="/guess/imani">Continuez en tant qu'invité</a>
+                    <a th:style="'background:'+${theme.buttonColor}+';color:'+${theme.textColorButton}" class="btn"
+                        href="/login">Connectez vous</a>
+                </div>
+
+                <a sec:authorize="isAuthenticated()" class="btn btn-dark ms-auto" href="/acceuil">Acceuil</a>
+            </div>
+            <div class="main-title d-flex flex-column justify-content-center px-5">
+                <div th:style="'color:'+${theme.titleColorHome}" class="title text-center" th:text="${theme.title}"></div>
+                <p class="text-center text-white" th:text="${theme.description}"></p>
+            </div>
+        </div>
+    </body>
+</th:block>
+<th:block th:replace="~{fragmentsLibrary/script :: scripts}"></th:block>
+
+</html>

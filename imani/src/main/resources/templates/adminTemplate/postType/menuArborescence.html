@@ -1,0 +1,49 @@
+<th:block th:fragment="menu_arborescence">
+    <th:block th:if="${menu.childMenus.isEmpty()}">
+        <div class="arborescence-accordion accordion accordion-flush mt-3">
+            <div class="card accordion-item border-0 shadow mx-3">
+                <h2 class="accordion-header d-flex justify-content-between">
+                    <button type="button" class="accordion-button collapsed no-arrow-icon" th:text="${menu.name}">
+                    </button>
+
+                    <button class="btn btn-outline-dark fs-5 py-0 px-2 me-2 bi bi-plus align-self-center"
+                        data-bs-toggle="modal" th:attr="data-id=${menu.id}" data-bs-target="#modalAddMenuChild"
+                        onclick="addChildMenu(this)">
+                    </button>
+                    <button class="btn btn-outline-danger fs-5 py-0 px-2 me-2 bi bi-trash align-self-center"
+                        data-bs-toggle="modal" data-bs-target="#modalDeleteMenuChild" th:attr="data-id=${menu.id},
+                                    data-name=${menu.name}">
+                    </button>
+                </h2>
+            </div>
+        </div>
+    </th:block>
+    <th:block th:if="${!menu.childMenus.isEmpty()}">
+        <div class="accordion accordion-flush mt-3 mx-3" id="accordion-menu-acceuil">
+            <div class="accordion-item border-0 shadow">
+                <h2 class="accordion-header d-flex justify-content-between" id="flush-headingOne">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                        th:attr="data-bs-target='#menu' + ${menu.id}, aria-controls='acceuil'" aria-expanded="true"
+                        th:text="${menu.name}">
+                    </button>
+
+                    <button class="btn btn-outline-dark fs-5 py-0 px-2 me-2 bi bi-plus align-self-center"
+                        data-bs-toggle="modal" th:attr="data-id=${menu.id}" data-bs-target="#modalAddMenuChild"
+                        onclick="addChildMenu(this)">
+                    </button>
+                    <!-- <button class="btn btn-outline-danger fs-5 py-0 px-2 me-2 bi bi-trash align-self-center"
+                        data-bs-toggle="modal" data-bs-target="#modalDeleteMenuChild" th:attr="data-id=${menu.id},
+                                    data-name=${menu.name}">
+                    </button> -->
+                </h2>
+                <div th:id="'menu' + ${menu.id}" class="submenu-accordion accordion-collapse collapse"
+                    aria-labelledby="flush-headingOne" data-bs-parent="#accordionFlushExample">
+                    <div class="accordion-body py-0" th:each="child : ${menu.childMenus}">
+                        <th:block
+                            th:replace="~{/adminTemplate/postType/menuArborescence :: menu_arborescence(menu=${child})}" />
+                    </div>
+                </div>
+            </div>
+        </div>
+    </th:block>
+</th:block>

@@ -1,0 +1,51 @@
+<th:block th:fragment="header">
+    <button id="offcanvas-toggler" class="navbar-toggler border-0" type="button" data-bs-target="#offcanvasNavbar"
+        aria-controls="offcanvasNavbar">
+        <span class="navbar-toggler-icon"></span>
+    </button>
+    <!-- search -->
+    <form class="d-flex w-50 mx-auto c-search">
+        <input class="form-control me-2" type="search" placeholder="Search" aria-label="Search" />
+        <i class="bi bi-search"></i>
+    </form>
+    <!-- search -->
+
+    <!-- profile user -->
+    <div class="ms-auto btn-group has-megamenu">
+        <span class="p-2 dropdown-toggle position-relative" type="button" id="triggerId" data-bs-toggle="dropdown"
+            aria-haspopup="true" aria-expanded="false">
+            <img th:src="@{/avatars/1.png}" class="c-avatar rounded-circle position-absolute top-0" width="40px">
+        </span>
+        <div class="c-profile dropdown-menu dropdown-menu-end shadow" aria-labelledby="triggerId">
+            <div class="dropdown-item d-flex justify-content-between">
+                <img th:src="@{/avatars/1.png}" width="50px" height="50px" class="rounded-circle align-self-center">
+                <div class="align-self-end">
+                    <strong>John Doe</strong>
+                    <div>Admin</div>
+                </div>
+            </div>
+            <div class="dropdown-divider"></div>
+            <a class="dropdown-item" th:href="@{'/profile/'+${user.id}}">
+                <i class="bi bi-person"></i> My profile
+            </a>
+            <a class="dropdown-item" href="#">
+                <i class="bi bi-bell"></i> Belling
+            </a>
+            <a class="dropdown-item" href="#">
+                <i class="bi bi-gear"></i> Setting
+            </a>
+
+            <div class="dropdown-divider"></div>
+
+            <!-- logout -->
+            <form th:action="@{/logout}" method="post">
+                <button class="dropdown-item" type="submit">
+                    <i class="bi bi-power"></i>
+                    Logout
+                </button>
+            </form>
+            <!-- logout -->
+
+        </div>
+    </div>
+</th:block>

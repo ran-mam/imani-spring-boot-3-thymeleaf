@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" data-theme="theme-default" data-assets-path="@{/assets/}">
+
+<head>
+    <title>Post type</title>
+    <th:block th:replace="~{fragmentsLibrary/head :: heads}"></th:block>
+    <link rel="stylesheet" th:href="@{/vendor/css/menu.css}" />
+
+</head>
+<style>
+    .form-label {
+        font-weight: 500;
+    }
+</style>
+
+<body>
+    <div id="navbar" class="navbar navbar-light bg-white">
+        <div class="container-fluid">
+            <!-- header -->
+            <th:block th:replace="~{/adminTemplate/fragments/header :: header}"></th:block>
+            <!-- header -->
+
+            <!-- menu offcanvas -->
+            <th:block th:replace="~{/adminTemplate/fragments/menu :: menu}"></th:block>
+            <!-- menu offcanvas -->
+        </div>
+    </div>
+
+    <!-- content -->
+    <div id="main-content">
+        <!-- success message -->
+        <div th:if="${succMsgDelete != null}" class="toast-container position-fixed bottom-0 end-0 p-3">
+            <div class="toast align-items-center text-bg-success border-0" role="alert"
+                th:classappend="${succMsgDelete} ? 'show' : ''" aria-live="assertive" aria-atomic="true">
+                <div class="d-flex">
+                    <div class="toast-body" th:text="${succMsgDelete}"></div>
+                    <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"
+                        aria-label="Close"></button>
+                </div>
+            </div>
+        </div>
+        <div th:if="${succMsgUpdate != null}" class="toast-container position-fixed bottom-0 end-0 p-3">
+            <div class="toast align-items-center text-bg-success border-0" role="alert"
+                th:classappend="${succMsgUpdate} ? 'show' : ''" aria-live="assertive" aria-atomic="true">
+                <div class="d-flex">
+                    <div class="toast-body" th:text="${succMsgUpdate}"></div>
+                    <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"
+                        aria-label="Close"></button>
+                </div>
+            </div>
+        </div>
+        <!-- success message -->
+        <div class="card border-0 shadow">
+            <div class="card-header d-flex bg-primary">
+                <h3 class="text-light">Liste post type</h3>
+                <h3 class="ms-auto bg-light px-2 rounded-3" th:text="${postTypes.totalElements}"></h3>
+            </div>
+            <div class="card-body bg-light">
+                <div th:if="${postTypes.content.isEmpty()}" class="text-center">Post type est vide</div>
+                <table th:if="${!postTypes.content.isEmpty()}" class="table">
+                    <thead class="table-light">
+                        <tr>
+                            <th scope="col">Name</th>
+                            <th scope="col">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="postType : ${postTypes.content}">
+                            <td th:text="${postType.name}"></td>
+                            <td>
+                                <div class="d-flex gap-3 justify-content-center">
+                                    <span type="button" data-bs-toggle="modal" id="open-modal"
+                                        data-bs-target="#modalEdit" class="bi bi-pencil text-primary" th:attr="data-id=${postType.id},
+                                    data-name=${postType.name},
+                                    data-description=${postType.description},
+                                    data-backgroundColor=${postType.backgroundColor},
+                                    data-backgroundImage=${postType.backgroundImage},
+                                    data-textColor=${postType.textColor},
+                                    data-iconName=${postType.iconName},
+                                    data-iconClass=${postType.iconClass},
+                                    data-iconType=${postType.iconType},
+                                    data-modalAddMenuChild=${postType.acceuil}"></span>
+                                    <span class="bi bi-trash text-danger" th:attr="data-id=${postType.id},
+                                    data-name=${postType.name}" type="button" data-bs-toggle="modal"
+                                        data-bs-target="#modalDelete"></span>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- pagination -->
+        <div th:if="${totalPages > 1}" class="d-flex justify-content-center mt-4">
+            <nav>
+                <ul class="pagination">
+                    <li class="page-item" th:classappend="${postTypes.first} ? 'disabled'">
+                        <a class="page-link" th:href="@{/admin/postType(page=${currentPage - 1})}">précédent</a>
+                    </li>
+
+                    <li class="page-item" th:each="pageNum : ${pageNumbers}"
+                        th:classappend="${pageNum == currentPage} ? 'active'">
+
+                        <span th:if="${pageNum == -1 || pageNum == -2}">...</span>
+
+                        <a class="page-link" th:if="${pageNum != -1 && pageNum != -2}"
+                            th:href="@{/admin/postType(page=${pageNum})}" th:text="${pageNum + 1}">1</a>
+                    </li>
+
+                    <li class="page-item" th:classappend="${postTypes.last} ? 'disabled'">
+                        <a class="page-link" th:href="@{/admin/postType(page=${currentPage + 1})}">suivant</a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+        <!-- pagination -->
+
+        <!-- modal edit -->
+        <div class="modal fade" id="modalEdit" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false"
+            role="dialog" aria-labelledby="modalTitleEdit" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-scrollable modal-dialog-centered modal-xl" role="document">
+                <div class="modal-content">
+                    <div class="modal-header bg-primary ">
+                        <h5 class="modal-title text-light" id="modalTitleEdit">
+                            Modifier post type
+                        </h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <form method="post" enctype="multipart/form-data" id="form-edit">
+                            <input hidden type="text" name="id" id="input-id">
+                            <div class="mb-3">
+                                <label class="form-label">Name</label>
+                                <input type="text" class="form-control" id="input-name" name="name">
+                                <p id="message-name"></p>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Description</label>
+                                <textarea id="input-description" name="description" class="form-control"></textarea>
+                                <p id="message-description"></p>
+                            </div>
+                            <div class="form-check mb-3">
+                                <input class="form-check-input" type="checkbox" name="acceuil" id="input-acceuil">
+                                <label class="form-label">Afficher dans l'acceuil </label>
+                            </div>
+                            <div class="divider divider-primary text-primary">
+                                <div class="divider-text"><strong>Theme mobile</strong></div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Icone</label>
+                                <div class="row">
+                                    <div class="col-sm-1">
+                                        <i id="icon"></i>
+                                        <!-- house -->
+                                        <!-- view-stacked -->
+                                        <!-- collection -->
+                                        <!-- play-circle -->
+                                        <!-- person -->
+                                    </div>
+                                    <div class="col-sm-11">
+                                        <select class="form-select me-3" name="iconType" id="icon-select">
+                                            <option selected>--Selectionner icon--</option>
+                                            <option value="home">Home</option>
+                                            <option value="category">Categorie</option>
+                                            <option value="post">Poste</option>
+                                            <option value="media">Media</option>
+                                            <option value="user">Utilisateur</option>
+                                        </select>
+                                        <p id="message-icon"></p>
+                                        <input hidden type="text" id="input-icon-class" name="iconClass">
+                                        <input hidden type="text" id="input-icon-name" name="iconName">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label class="form-label" for="couleur1">Background
+                                                Color</label>
+                                            <input type="color" class="form-control" name="backgroundColor"
+                                                value="#000">
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label class="form-label" for="couleur2">Text Color</label>
+                                            <input type="color" class="form-control" name="textColor" value="#000">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <input hidden id="file-bg-img" name="backgroundImage">
+                            <img id="preview-bg-img" width="200px">
+                            <div class="mb-3">
+                                <img id="selected-bg-img" width="60px"> <br>
+                                <label class="form-label">Image</label><br>
+                                <button type="button" class="btn btn-outline-success bi bi-plus fs-3 py-0"
+                                    data-bs-toggle="modal" data-bs-target="#modalMedia"></button>
+                                <p id="message-bg-img"></p>
+
+                            </div>
+                            <hr>
+                            <div class="text-end">
+                                <button type="submit" class="btn btn-primary p-2 w-25">Enregistrer</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- modal edit -->
+
+        <!-- Modal media -->
+        <div class="modal fade" id="modalMedia" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false"
+            role="dialog" aria-labelledby="modalTitleMediaImage" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-scrollable modal-dialog-centered modal-lg" role="document">
+                <div class="modal-content bg-light">
+                    <div class="modal-header bg-primary">
+                        <h5 class="modal-title text-light" id="modalTitleMediaImage">
+                            Background Image
+                        </h5>
+                        <button type="button" class="btn-close" id="modal-close-media" data-bs-toggle="modal"
+                            data-bs-target="#modalEdit" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body bg-light p-0">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Nom media</th>
+                                    <th scope="col">Image</th>
+                                    <th scope="col">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="mediaImageTable"></tbody>
+                        </table>
+                        <!-- pagination media image -->
+                        <nav>
+                            <ul class="pagination d-flex justify-content-center my-3" id="pagination-media-image">
+                            </ul>
+                        </nav>
+                        <!-- pagination media image -->
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- modal media -->
+
+        <!-- modal delete -->
+        <div class="modal fade" id="modalDelete" tabindex="-1" role="dialog" aria-labelledby="modalTitleId"
+            aria-hidden="true">
+            <div class="modal-dialog modal-dialog-scrollable modal-dialog-centered modal-md" role="document">
+                <div class="modal-content">
+                    <div class="modal-header bg-primary">
+                        <h5 class="modal-title text-light" id="modalTitleId">
+                            Supprimer post type
+                        </h5>
+                    </div>
+                    <div class="modal-body">
+                        <p id="message-modal"></p>
+                        <div class="text-end">
+                            <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Non</button>
+                            <a id="btn-delete" class="btn btn-primary btn-sm">Oui</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- modal delete -->
+
+
+    </div>
+    <!-- content -->
+
+</body>
+
+<th:block th:replace="~{fragmentsLibrary/script :: scripts}"></th:block>
+<script th:src="@{/vendor/js/menu.js}"></script>
+<!-- success message js -->
+<script th:if="${succMsgDelete != null}">
+    document.addEventListener('DOMContentLoaded', function () {
+        var toastEl = document.querySelector('.toast');
+        if (toastEl) {
+            var toast = new bootstrap.Toast(toastEl);
+            toast.show();
+        }
+    });
+</script>
+<script th:if="${succMsgUpdate != null}">
+    document.addEventListener('DOMContentLoaded', function () {
+        var toastEl = document.querySelector('.toast');
+        if (toastEl) {
+            var toast = new bootstrap.Toast(toastEl);
+            toast.show();
+        }
+    });
+</script>
+<!-- success message js -->
+<script>
+    // message
+    const messageName = document.getElementById('message-name');
+    const messageDescription = document.getElementById('message-description');
+    const messageIcon = document.getElementById('message-icon');
+    const messageBgImg = document.getElementById('message-bg-img');
+
+    // input
+    const inputId = document.getElementById('input-id');
+    const inputName = document.getElementById('input-name');
+    const inputDescription = document.getElementById('input-description');
+    const selectIcon = document.getElementById('icon-select');
+    const inputIconClass = document.getElementById('input-icon-class');
+    const inputIconName = document.getElementById('input-icon-name');
+    const inputBgColor = document.querySelector('[name="backgroundColor"]');
+    const inputTextColor = document.querySelector('[name="textColor"]');
+    const inputFileBgImg = document.getElementById('file-bg-img');
+    const inputAcceuil = document.getElementById('input-acceuil');
+
+    //input hidden
+    const iconName = document.getElementById('input-icon-name');
+    const iconClass = document.getElementById('input-icon-class');
+
+    //btn submit
+    const btnSubmit = document.querySelector('button[type="submit"]');
+
+    const icon = document.getElementById('icon');
+
+    var isValid = [true, true, true];
+
+    let currentPostType = {};
+    var currentPostTypeId = null;
+
+    // modal edit
+    const modalUpdate = document.getElementById('modalEdit');
+    modalUpdate.addEventListener('show.bs.modal', function (event) {
+        if (currentPostTypeId == null) {
+            const button = event.relatedTarget;
+
+            const id = button.getAttribute('data-id');
+            const name = button.getAttribute('data-name');
+            const description = button.getAttribute('data-description');
+            const bgColor = button.getAttribute('data-backgroundColor');
+            const bgImage = button.getAttribute('data-backgroundImage');
+            const textColor = button.getAttribute('data-textColor');
+            const iconName = button.getAttribute('data-iconName');
+            const iconClass = button.getAttribute('data-iconClass');
+            const iconType = button.getAttribute('data-iconType');
+            const isAcceuil = button.getAttribute('data-acceuil');
+
+            currentPostType = { id, name, description, bgColor, bgImage, textColor, iconName, iconClass, iconType, isAcceuil };
+            currentPostTypeId = id;
+
+            inputId.value = id;
+            inputName.value = name;
+            inputDescription.value = description;
+            inputBgColor.value = bgColor;
+            inputFileBgImg.value = bgImage;
+            if (bgImage) document.getElementById('preview-bg-img').src = bgImage;
+            else document.getElementById('preview-bg-img').style.display = 'none';
+            inputTextColor.value = textColor;
+            inputIconName.value = iconName;
+            selectIcon.value = iconType;
+            inputIconClass.value = iconClass;
+            if (isAcceuil === 'true') inputAcceuil.setAttribute('checked', 'true');
+            else inputAcceuil.removeAttribute('checked');
+
+            document.getElementById('form-edit').action = `/admin/edit-postType/${id}`;
+        }
+    });
+
+    modalUpdate.addEventListener('show.bs.modal', function () {
+        if (currentPostTypeId != null) {
+            inputId.value = currentPostType.id;
+            inputName.value = currentPostType.name;
+            inputDescription.value = currentPostType.description;
+            inputBgColor.value = currentPostType.bgColor;
+            inputFileBgImg.value = currentPostType.bgImage;
+            if (currentPostType.bgImage) document.getElementById('preview-bg-img').src = currentPostType.bgImage;
+            else document.getElementById('preview-bg-img').style.display = 'none';
+            inputTextColor.value = currentPostType.textColor;
+            inputIconName.value = currentPostType.iconName;
+            selectIcon.value = currentPostType.iconType;
+            inputIconClass.value = currentPostType.iconClass;
+            if (currentPostType.isAcceuil === 'true') inputAcceuil.setAttribute('checked', 'true');
+            else inputAcceuil.removeAttribute('checked');
+
+            document.getElementById('form-edit').action = `/admin/edit-postType/${currentPostTypeId}`;
+        }
+    });
+
+    validMessage(messageName);
+    inputName.addEventListener('input', function () {
+        isValid[0] = this.value.trim() !== '';
+        if (isValid[0]) validMessage(messageName);
+        else errorMessage(messageName, 'Veuillez insérer nom du post type');
+    });
+
+    validMessage(messageDescription);
+    inputDescription.addEventListener('input', function () {
+        isValid[1] = this.value.trim() !== '';
+        if (isValid[1]) validMessage(messageDescription);
+        else errorMessage(messageDescription, 'Veuillez insérer nom du post type');
+    });
+
+    validMessage(messageIcon);
+    selectIcon.addEventListener('input', function () {
+        isValid[2] = this.options.selectedIndex != 0;
+        if (isValid[2]) validMessage(messageIcon);
+        else errorMessage(messageIcon, 'Veuillez selectionner icon');
+
+        switch (this.value) {
+            case 'home':
+                icon.className = 'bi bi-house';
+                iconClass.value = 'bi bi-house';
+                iconName.value = 'Home';
+                break;
+            case 'category':
+                icon.className = 'bi bi-view-stacked';
+                iconClass.value = 'bi bi-view-stacked';
+                iconName.value = 'Categorie';
+                break;
+            case 'post':
+                icon.className = 'bi bi-collection';
+                iconClass.value = 'bi bi-collection';
+                iconName.value = 'Poste';
+                break;
+            case 'media':
+                icon.className = 'bi bi-play-circle';
+                iconClass.value = 'bi bi-play-circle';
+                iconName.value = 'Media';
+                break;
+            case 'user':
+                icon.className = 'bi bi-person';
+                iconClass.value = 'bi bi-person';
+                iconName.value = 'Utilisateur';
+                break;
+            default:
+                break;
+        }
+    });
+
+    function selectImgBg(event) {
+        var isValidSelectImgBg = false;
+        const img = event.target.parentElement.parentElement.previousSibling.childNodes[1];
+        inputFileBgImg.value = img.getAttribute('src');
+        document.getElementById('selected-bg-img').src = inputFileBgImg.value;
+        isValidSelectImgBg = inputFileBgImg.value != null;
+        if (isValidSelectImgBg) validMessage(messageBgImg);
+        else errorMessage(messageBgImg, 'Veuillez selectionner image');
+    }
+
+    window.oninput = function () {
+        if (isValid.includes(false)) btnSubmit.setAttribute('disabled', '');
+        else btnSubmit.removeAttribute('disabled')
+    }
+
+    function errorMessage(messageHTMLElement, message) {
+        messageHTMLElement.innerHTML = `<i class="bi bi-exclamation-circle"></i> ${message}`;
+        messageHTMLElement.style.color = 'var(--bs-danger)';
+    }
+
+    function validMessage(messageHTMLElement) {
+        messageHTMLElement.innerHTML = '<i class="bi bi-check-circle"></i> valid', 'var(--bs-success)';
+        messageHTMLElement.style.color = 'var(--bs-success)';
+    }
+
+    // modal delete
+    document.getElementById('modalDelete').addEventListener('show.bs.modal', function (event) {
+        const postTypeId = event.relatedTarget.getAttribute('data-id');
+        const postTypeName = event.relatedTarget.getAttribute('data-name');
+        document.getElementById('btn-delete').setAttribute('href', `/admin/delete-postType/${postTypeId}`);
+        document.getElementById('message-modal').innerHTML = `Voulez-vous supprimer <span class="text-primary fw-bold">${postTypeName}</span> ?`;
+    });
+
+</script>
+
+<!-- fetch media image -->
+<script>
+    const api_basic_url = 'http://localhost:8080';
+
+    var currentPageImage = 0;
+    var totalPageImage = 1;
+
+    const paginationMediaImage = document.getElementById('pagination-media-image');
+
+    //-------------------------------------Media image-------------------------------------
+    function loadPageImage(page) {
+        if (page < 0 || page >= totalPageImage) return;
+
+        fetch(`${api_basic_url}/admin/media-image-paginate?page=${page}&size=20`)
+            .then(res => res.json())
+            .then(data => {
+                const tbody = document.getElementById("mediaImageTable");
+                tbody.innerHTML = "";
+
+                data.content.forEach(media => {
+                    const row = `<tr>
+                    <td>${media.name}</td>
+                    <td>
+                        <img src='${media.url}' width='200'>
+                    </td>
+                    <td>
+                        <span class="btn btn-primary py-0" data-bs-toggle="modal" data-bs-target="#modalEdit"
+                            onclick="selectMedia(${media.id})">Selectionner
+                        </span>
+                    </td>
+                </tr>`;
+                    tbody.insertAdjacentHTML("beforeend", row);
+                });
+
+                currentPageImage = data.number;
+                totalPageImage = data.totalPages;
+
+                renderPaginationMediaImage();
+            });
+    }
+
+    function renderPaginationMediaImage() {
+        paginationMediaImage.innerHTML = "";
+
+        function addPageMediaImage(number, label = number + 1, active = false, disabled = false) {
+            const li = document.createElement("li");
+            li.className = `page-item ${active ? "active" : ""} ${disabled ? "disabled" : ""}`;
+            const a = document.createElement("a");
+            a.className = "page-link";
+            a.href = "#";
+            a.innerText = label;
+            a.addEventListener("click", (e) => {
+                e.preventDefault();
+                if (!disabled && currentPageImage !== number) loadPageImage(number);
+            });
+            li.appendChild(a);
+            paginationMediaImage.appendChild(li);
+        }
+
+        // Previous
+        addPageMediaImage(currentPageImage - 1, "précédent", false, currentPageImage === 0);
+
+        const range = getPageRange(currentPageImage, totalPageImage);
+
+        if (!range.includes(0)) {
+            addPageMediaImage(0);
+            if (range[0] > 1) {
+                const li = document.createElement("li");
+                li.className = "page-item disabled";
+                li.innerHTML = `<span class="page-link">...</span>`;
+                paginationMediaImage.appendChild(li);
+            }
+        }
+
+        range.forEach(i => addPageMediaImage(i, i + 1, i === currentPageImage));
+
+        if (!range.includes(totalPageImage - 1)) {
+            if (range[range.length - 1] < totalPageImage - 2) {
+                const li = document.createElement("li");
+                li.className = "page-item disabled";
+                li.innerHTML = `<span class="page-link">...</span>`;
+                paginationMediaImage.appendChild(li);
+            }
+            addPageMediaImage(totalPageImage - 1);
+        }
+
+        // Next
+        addPageMediaImage(currentPageImage + 1, "suivant", false, currentPageImage >= totalPageImage - 1);
+    }
+
+    document.addEventListener("DOMContentLoaded", () => loadPageImage(0));
+
+    function getPageRange(current, total) {
+        const delta = 2;
+        const range = [];
+
+        const start = Math.max(1, current - delta);
+        const end = Math.min(total - 2, current + delta);
+
+        for (let i = start; i <= end; i++) {
+            range.push(i);
+        }
+
+        return range;
+    }
+</script>
+
+</html>

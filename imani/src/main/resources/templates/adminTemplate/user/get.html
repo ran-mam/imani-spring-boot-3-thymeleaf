@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" data-theme="theme-default" data-assets-path="@{/assets/}">
+
+<head>
+    <title>Post</title>
+    <th:block th:replace="~{fragmentsLibrary/head :: heads}"></th:block>
+    <link rel="stylesheet" th:href="@{/vendor/css/menu.css}" />
+
+</head>
+
+<body>
+    <div id="navbar" class="navbar navbar-light bg-white shadow-sm">
+        <div class="container-fluid">
+            <!-- header -->
+            <th:block th:replace="~{/adminTemplate/fragments/header :: header}"></th:block>
+            <!-- header -->
+
+            <!-- menu offcanvas -->
+            <th:block th:replace="~{/adminTemplate/fragments/menu :: menu}"></th:block>
+            <!-- menu offcanvas -->
+        </div>
+    </div>
+
+    <!-- content -->
+    <div id="main-content">
+        <div class="card border-0 shadow">
+            <div class="card-header d-flex bg-primary">
+                <h3 class="text-light">Liste user</h3> 
+                <h3 class="ms-auto bg-light px-2 rounded-3" th:text="${users.content.size()}"></h3>
+            </div>
+            <div class="card-body bg-light">
+                <table class="c-table table">
+                    <thead class="table-light">
+                        <tr>
+                            <th scope="col">Nom de famille</th>
+                            <th scope="col">Prénom</th>
+                            <th scope="col">Sexe</th>
+                            <th scope="col">Adresse email</th>
+                            <th scope="col">Téléphone</th>
+                            <th scope="col">Pseudo</th>
+                            <th scope="col">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="user : ${users.content}">
+                            <td th:text="${user.firstName}"></td>
+                            <td th:text="${user.lastName}"></td>
+                            <td th:text="${user.sex}"></td>
+                            <td th:text="${user.username}"></td>
+                            <td th:text="${user.phone}"></td>
+                            <td th:text="${user.pseudo}"></td>
+                            <td>
+                                <div class="d-flex gap-3 justify-content-center">
+                                    <a th:href="@{'/admin/modify-user/' + ${user.id}}" class="bi bi-pencil text-primary"></a>
+                                    <span class="bi bi-trash text-danger"></span>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <!-- pagination -->
+        <div th:if="${totalPages > 1}" class="d-flex justify-content-center mt-4">
+            <nav>
+                <ul class="pagination">
+                    <li class="page-item" th:classappend="${users.first} ? 'disabled'">
+                        <a class="page-link" th:href="@{/admin/user(page=${currentPage - 1})}">précédent</a>
+                    </li>
+
+                    <li class="page-item" th:each="pageNum : ${pageNumbers}"
+                        th:classappend="${pageNum == currentPage} ? 'active'">
+
+                        <span th:if="${pageNum == -1 || pageNum == -2}">...</span>
+
+                        <a class="page-link" th:if="${pageNum != -1 && pageNum != -2}"
+                            th:href="@{/admin/user(page=${pageNum})}" th:text="${pageNum + 1}">1</a>
+                    </li>
+
+                    <li class="page-item" th:classappend="${users.last} ? 'disabled'">
+                        <a class="page-link" th:href="@{/admin/user(page=${currentPage + 1})}">suivant</a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+        <!-- pagination -->
+    </div>
+    <!-- content -->
+
+</body>
+<th:block th:replace="~{fragmentsLibrary/script :: scripts}"></th:block>
+<script th:src="@{/vendor/js/menu.js}"></script>
+
+</html>

@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" data-theme="theme-default" data-assets-path="@{/assets/}">
+
+<head>
+    <title>Add post type</title>
+    <th:block th:replace="~{fragmentsLibrary/head :: heads}"></th:block>
+    <link rel="stylesheet" th:href="@{/vendor/css/menu.css}" />
+
+</head>
+<style>
+    .form-label {
+        font-weight: 500;
+    }
+
+    .alert {
+        position: absolute;
+        top: 5%;
+        right: 3%;
+        border: 0;
+    }
+
+    #icon {
+        font-size: 1.5rem;
+    }
+</style>
+
+<body>
+    <div id="navbar" class="navbar navbar-light bg-white">
+        <div class="container-fluid">
+            <!-- header -->
+            <th:block th:replace="~{/adminTemplate/fragments/header :: header}"></th:block>
+            <!-- header -->
+
+            <!-- menu offcanvas -->
+            <th:block th:replace="~{/adminTemplate/fragments/menu :: menu}"></th:block>
+            <!-- menu offcanvas -->
+        </div>
+    </div>
+
+    <!-- content -->
+    <div id="main-content">
+        <!-- success message -->
+        <div th:if="${succMsgCreate != null}" class="toast-container position-fixed bottom-0 end-0 p-3">
+            <div class="toast align-items-center text-bg-success border-0" role="alert"
+                th:classappend="${succMsgCreate} ? 'show' : ''" aria-live="assertive" aria-atomic="true">
+                <div class="d-flex">
+                    <div class="toast-body" th:text="${succMsgCreate}"></div>
+                    <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"
+                        aria-label="Close"></button>
+                </div>
+            </div>
+        </div>
+        <!-- success message -->
+        <div class="card border-0 shadow">
+            <div class="card-header bg-primary text-light">
+                <h3>Ajoute d'une Poste Type</h3>
+            </div>
+            <div class="card-body">
+                <form th:action="@{/admin/add-postType}" th:object="${postType}" method="post"
+                    enctype="multipart/form-data">
+                    <div class="mb-3">
+                        <label class="form-label">Name</label>
+                        <input type="text" class="form-control" id="input-name" name="name">
+                        <p id="message-name"></p>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Description</label>
+                        <textarea id="input-description" name="description" class="form-control"></textarea>
+                        <p id="message-description"></p>
+                    </div>
+                    <div class="form-check mb-3">
+                        <input class="form-check-input" type="checkbox" name="acceuil" id="acceuil">
+                        <label class="form-label">Afficher dans l'acceuil </label>
+                    </div>
+                    <div class="divider divider-primary text-primary">
+                        <div class="divider-text"><strong>Theme mobile</strong></div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Icone</label>
+                        <div class="row">
+                            <div class="col-sm-1">
+                                <i id="icon"></i>
+                                <!-- house -->
+                                <!-- view-stacked -->
+                                <!-- collection -->
+                                <!-- play-circle -->
+                                <!-- person -->
+                            </div>
+                            <div class="col-sm-11">
+                                <select class="form-select me-3" name="iconType" id="icon-select">
+                                    <option selected>--Selectionner icon--</option>
+                                    <option value="home">Home</option>
+                                    <option value="category">Categorie</option>
+                                    <option value="post">Poste</option>
+                                    <option value="media">Media</option>
+                                    <option value="user">Utilisateur</option>
+                                </select>
+                                <p id="message-icon"></p>
+                                <input hidden type="text" id="input-icon-class" name="iconClass">
+                                <input hidden type="text" id="input-icon-name" name="iconName">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="form-label" for="couleur1">Background
+                                        Color</label>
+                                    <input type="color" class="form-control" name="backgroundColor" value="#000">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="form-label" for="couleur2">Text Color</label>
+                                    <input type="color" class="form-control" name="textColor" value="#000">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <input hidden class="form-control" id="file-bg-img" name="backgroundImage">
+                    <div class="mb-3">
+                        <img id="selected-bg-img" width="60px"> <br>
+                        <label class="form-label">Image</label><br>
+                        <button type="button" class="btn btn-outline-success bi bi-plus fs-3 py-0"
+                            data-bs-toggle="modal" data-bs-target="#modalMedia"></button>
+                        <p id="message-bg-img"></p>
+
+                    </div>
+
+                    <div class="text-end">
+                        <button type="submit" id="add-submit" class="btn btn-primary p-2 w-25"
+                            disabled>Enregistrer</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        <!-- Modal media -->
+        <div class="modal fade" id="modalMedia" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false"
+            role="dialog" aria-labelledby="modalTitleId" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-scrollable modal-dialog-centered modal-lg" role="document">
+                <div class="modal-content bg-light">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="modalTitleId">
+                            Background Image
+                        </h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body bg-light p-0">
+                        <table class="table" id="mediaImageTable">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Nom media</th>
+                                    <th scope="col">Image</th>
+                                    <th scope="col">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                        <!-- pagination media image -->
+                        <div class="d-flex justify-content-center my-3">
+                            <div class="pagination">
+                                <div id="pagination-media-image" class="d-flex"></div>
+                            </div>
+                        </div>
+                        <!-- pagination media image -->
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Modal media -->
+    </div>
+    <!-- content -->
+
+</body>
+<th:block th:replace="~{fragmentsLibrary/script :: scripts}"></th:block>
+<script th:src="@{/vendor/js/menu.js}"></script>
+
+<!-- success message js -->
+<script th:if="${succMsgCreate != null}">
+    document.addEventListener('DOMContentLoaded', function () {
+        var toastEl = document.querySelector('.toast');
+        if (toastEl) {
+            var toast = new bootstrap.Toast(toastEl);
+            toast.show();
+        }
+    });
+</script>
+<!-- success message js -->
+
+<script>
+    // message
+    const messageName = document.getElementById('message-name');
+    const messageDescription = document.getElementById('message-description');
+    const messageIcon = document.getElementById('message-icon');
+    const messageBgImg = document.getElementById('message-bg-img');
+
+
+    // input
+    const inputName = document.getElementById('input-name');
+    const inputDescription = document.getElementById('input-description');
+    const selectIcon = document.getElementById('icon-select');
+    const inputFileBgImg = document.getElementById('file-bg-img');
+
+    //input hidden
+    const iconName = document.getElementById('input-icon-name');
+    const iconClass = document.getElementById('input-icon-class');
+
+    //btn submit
+    const btnSubmit = document.getElementById('add-submit');
+
+    const icon = document.getElementById('icon');
+
+    var isValid = [false, false, false];
+
+
+    inputName.addEventListener('input', function () {
+        isValid[0] = this.value.trim() !== '';
+        if (isValid[0]) validMessage(messageName);
+        else errorMessage(messageName, 'Veuillez insérer nom du post type');
+    });
+
+    inputDescription.addEventListener('input', function () {
+        isValid[1] = this.value.trim() !== '';
+        if (isValid[1]) validMessage(messageDescription);
+        else errorMessage(messageDescription, 'Veuillez insérer nom du post type');
+    });
+
+    selectIcon.addEventListener('input', function () {
+        isValid[2] = this.options.selectedIndex != 0;
+        if (isValid[2]) validMessage(messageIcon);
+        else errorMessage(messageIcon, 'Veuillez selectionner icon');
+
+        switch (this.value) {
+            case 'home':
+                icon.className = 'bi bi-house';
+                iconClass.value = 'bi bi-house';
+                iconName.value = 'Home';
+                break;
+            case 'category':
+                icon.className = 'bi bi-view-stacked';
+                iconClass.value = 'bi bi-view-stacked';
+                iconName.value = 'Categorie';
+                break;
+            case 'post':
+                icon.className = 'bi bi-collection';
+                iconClass.value = 'bi bi-collection';
+                iconName.value = 'Poste';
+                break;
+            case 'media':
+                icon.className = 'bi bi-play-circle';
+                iconClass.value = 'bi bi-play-circle';
+                iconName.value = 'Media';
+                break;
+            case 'user':
+                icon.className = 'bi bi-person';
+                iconClass.value = 'bi bi-person';
+                iconName.value = 'Utilisateur';
+                break;
+            default:
+                icon.className = '';
+                iconClass.value = '';
+                iconName.value = '';
+                break;
+        }
+    });
+
+    function selectMediaImgBg(urlImage) {
+        document.getElementById('selected-bg-img').src = urlImage;
+        validMessage(messageBgImg);
+    }
+
+    window.oninput = function () {
+        if (isValid.includes(false)) btnSubmit.setAttribute('disabled', '');
+        else btnSubmit.removeAttribute('disabled')
+    }
+
+    function errorMessage(messageHTMLElement, message) {
+        messageHTMLElement.innerHTML = `<i class="bi bi-exclamation-circle"></i> ${message}`;
+        messageHTMLElement.style.color = 'var(--bs-danger)';
+    }
+
+    function validMessage(messageHTMLElement) {
+        messageHTMLElement.innerHTML = '<i class="bi bi-check-circle"></i> valid', 'var(--bs-success)';
+        messageHTMLElement.style.color = 'var(--bs-success)';
+    }
+</script>
+
+<!-- fetch media image -->
+<script>
+    const api_basic_url = 'http://localhost:8080';
+    const pageDefault = 0;
+
+    async function loadMediaImagePaginate(page) {
+        try {
+            const response = await fetch(`${api_basic_url}/admin/media-image-posttype-paginate?page=${page}`);
+            const mediasImage = await response.json();
+            const tbody = document.getElementById("mediaImageTable").getElementsByTagName("tbody")[0];
+            const pagination = document.getElementById('pagination-media-image');
+            const pageSize = mediasImage.totalPages;
+
+            tbody.innerHTML = ""; // Clear existing rows
+            pagination.innerHTML = "";
+
+
+            if (page === 0) {
+                pagination.innerHTML = `<div class="page-item disabled">
+                                            <button class="page-link" onclick="fetchPageMediaImage(${page - 1})">
+                                                Précédent
+                                            </button>
+                                        </div>`;
+            } else {
+                pagination.innerHTML = `<div class="page-item">
+                                            <button class="page-link" onclick="fetchPageMediaImage(${page - 1})">
+                                                Précédent
+                                            </button>
+                                        </div>`;
+            }
+
+
+            //outer pagination
+            for (let i = 0; i < mediasImage.totalPages; i++) {
+                if (page === i) {
+                    pagination.innerHTML += `<div class="page-item">
+                                            <button onclick="fetchPageMediaImage(${i})" class="page-link active">${i + 1}</button>
+                                        </div>`;
+                } else {
+                    pagination.innerHTML += `<div class="page-item">
+                                            <button onclick="fetchPageMediaImage(${i})" class="page-link">${i + 1}</button>
+                                        </div>`;
+                }
+            }
+            //outer pagination
+
+
+            if (pageSize - 1 === page) {
+                pagination.innerHTML += `<div class="page-item disabled">
+                                            <button class="page-link" onclick="fetchPageMediaImage(${page + 1})">
+                                                Suivant
+                                            </button>
+                                        </div>`;
+            } else {
+                pagination.innerHTML += `<div class="page-item">
+                                            <button class="page-link" onclick="fetchPageMediaImage(${page + 1})">
+                                                Suivant
+                                            </button>
+                                        </div>`;
+            }
+
+            mediasImage.content.forEach(mediaImage => {
+                const row = tbody.insertRow();
+                row.insertCell(0).innerText = mediaImage.name;
+                row.insertCell(1).innerHTML = `<img src='${mediaImage.url}' width='200'>`;
+
+                row.insertCell(2).innerHTML = `
+            <span class="btn btn-primary py-0"
+                data-bs-toggle="modal" data-bs-target="#modalMedia"
+                onclick="selectMediaImgBg('${mediaImage.url}')">Selectionner
+            </span>`;
+            });
+        } catch (error) {
+            console.error("Error media images:", error);
+        }
+    }
+
+    loadMediaImagePaginate(pageDefault);
+
+    function fetchPageMediaImage(indexPage) {
+        loadMediaImagePaginate(indexPage);
+    }
+
+</script>
+
+
+</html>

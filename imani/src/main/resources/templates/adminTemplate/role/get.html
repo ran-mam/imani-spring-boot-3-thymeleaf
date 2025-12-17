@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" data-theme="theme-default" data-assets-path="@{/assets/}">
+
+<head>
+    <title>Post</title>
+    <th:block th:replace="~{fragmentsLibrary/head :: heads}"></th:block>
+    <link rel="stylesheet" th:href="@{/vendor/css/menu.css}" />
+
+</head>
+<style>
+    .role-name {
+        color: var(--bs-primary) !important;
+        font-weight: 500;
+    }
+</style>
+
+<body>
+    <div id="navbar" class="navbar navbar-light bg-white shadow-sm">
+        <div class="container-fluid">
+            <!-- header -->
+            <th:block th:replace="~{/adminTemplate/fragments/header :: header}"></th:block>
+            <!-- header -->
+
+            <!-- menu offcanvas -->
+            <th:block th:replace="~{/adminTemplate/fragments/menu :: menu}"></th:block>
+            <!-- menu offcanvas -->
+        </div>
+    </div>
+
+    <!-- content -->
+    <div id="main-content">
+        <!-- success message -->
+        <div th:if="${succMsgDelete != null}" class="toast-container position-fixed bottom-0 end-0 p-3">
+            <div class="toast align-items-center text-bg-success border-0" role="alert"
+                th:classappend="${succMsgDelete} ? 'show' : ''" aria-live="assertive" aria-atomic="true">
+                <div class="d-flex">
+                    <div class="toast-body" th:text="${succMsgDelete}"></div>
+                    <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"
+                        aria-label="Close"></button>
+                </div>
+            </div>
+        </div>
+
+         <div th:if="${succMsgUpdate != null}" class="toast-container position-fixed bottom-0 end-0 p-3">
+            <div class="toast align-items-center text-bg-success border-0" role="alert"
+                th:classappend="${succMsgUpdate} ? 'show' : ''" aria-live="assertive" aria-atomic="true">
+                <div class="d-flex">
+                    <div class="toast-body" th:text="${succMsgUpdate}"></div>
+                    <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"
+                        aria-label="Close"></button>
+                </div>
+            </div>
+        </div>
+        <!-- success message -->
+        <div class="card border-0 shadow">
+            <div class="card-header d-flex bg-primary">
+                <h3 class="text-light">Liste role</h3>
+                <h3 class="ms-auto bg-light px-2 rounded-3" th:text="${roles.size()}"></h3>
+            </div>
+            <div class="card-body bg-light">
+                <table class="c-table table">
+                    <thead class="table-light">
+                        <tr>
+                            <th scope="col">Role</th>
+                            <th scope="col">Les utilisateurs</th>
+                            <th scope="col">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="role : ${roles}">
+                            <td class="role-name" th:text="${role.name}"></td>
+                            <td>
+                                <div th:each="user : ${role.users}" class="my-1" th:text="${user.firstName}"></div>
+                            </td>
+                            <td>
+                                <div class="d-flex gap-3 justify-content-center">
+                                    <span class="bi bi-pencil text-primary"
+                                        th:attr="data-id=${role.id}, data-name=${role.name}" data-bs-toggle="modal"
+                                        data-bs-target="#modalEdit"></span>
+                                    <span class="bi bi-trash text-danger" data-bs-toggle="modal"
+                                        th:attr="data-id=${role.id}, data-name=${role.name}"
+                                        data-bs-target="#modalDelete"></span>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- modal delete -->
+        <div class="modal fade" id="modalDelete" tabindex="-1" role="dialog" aria-labelledby="modalTitleDelete"
+            aria-hidden="true">
+            <div class="modal-dialog modal-dialog-scrollable modal-dialog-centered modal-md" role="document">
+                <div class="modal-content">
+                    <div class="modal-header bg-primary">
+                        <h5 class="modal-title text-light" id="modalTitleDelete">
+                            Supprimer role
+                        </h5>
+                    </div>
+                    <div class="modal-body">
+                        <p id="message-modal"></p>
+                        <div class="text-end">
+                            <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Non</button>
+                            <a id="btn-delete" class="btn btn-primary btn-sm">Oui</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- modal delete -->
+
+        <!-- modal edit -->
+        <div class="modal fade" id="modalEdit" tabindex="-1" role="dialog" aria-labelledby="modalTitleDelete"
+            aria-hidden="true">
+            <div class="modal-dialog modal-dialog-scrollable modal-dialog-centered modal-md" role="document">
+                <div class="modal-content">
+                    <div class="modal-header bg-primary">
+                        <h5 class="modal-title text-light" id="modalTitleDelete">
+                            Modifié role
+                        </h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <form id="form-edit" method="post">
+                            <input hidden type="text" name="id">
+                            <div class="mb-3">
+                                <label class="form-label">Nom role</label>
+                                <input class="form-control" type="text" name="name">
+                                <p></p>
+                            </div>
+                            <div class="text-end">
+                                <button type="submit" class="btn btn-primary btn-sm">Mettre à
+                                    jour</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- modal edit -->
+
+    </div>
+    <!-- content -->
+
+</body>
+<th:block th:replace="~{fragmentsLibrary/script :: scripts}"></th:block>
+<script th:src="@{/vendor/js/menu.js}"></script>
+<!-- success message js -->
+<script th:if="${succMsgDelete != null}">
+    document.addEventListener('DOMContentLoaded', function () {
+        var toastEl = document.querySelector('.toast');
+        if (toastEl) {
+            var toast = new bootstrap.Toast(toastEl);
+            toast.show();
+        }
+    });
+</script>
+<script th:if="${succMsgUpdate != null}">
+    document.addEventListener('DOMContentLoaded', function () {
+        var toastEl = document.querySelector('.toast');
+        if (toastEl) {
+            var toast = new bootstrap.Toast(toastEl);
+            toast.show();
+        }
+    });
+</script>
+<!-- success message js -->
+<script>
+    document.getElementById('modalDelete').addEventListener('show.bs.modal', function (event) {
+        const roleId = event.relatedTarget.getAttribute('data-id');
+        const roleName = event.relatedTarget.getAttribute('data-name');
+    
+        document.getElementById('btn-delete').setAttribute('href', `/admin/delete-role/${roleId}`);
+        document.getElementById('message-modal').innerHTML = `Voulez-vous supprimer role <span class="text-primary fw-bold">${roleName}</span> ?`;
+    });
+
+    document.getElementById('modalEdit').addEventListener('show.bs.modal', function (event) {
+        const roleId = event.relatedTarget.getAttribute('data-id');
+        const roleName = event.relatedTarget.getAttribute('data-name');
+
+        document.querySelector('[name="id"]').value = roleId;
+        document.querySelector('[name="name"]').value = roleName;
+        document.getElementById('form-edit').action = `/admin/edit-role/${roleId}`;
+    });
+</script>
+
+</html>

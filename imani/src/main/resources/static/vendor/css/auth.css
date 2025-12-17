@@ -1,0 +1,43 @@
+
+
+.authentication-basic {
+    margin-top: 10%;
+}
+
+.form-label {
+    font-weight: 500;
+}
+
+.form-control {
+    padding-top: .75rem;
+    padding-bottom: .75rem;
+}
+
+.login {
+    max-width: 800px;
+}
+
+
+@media screen and (max-width:720px) {
+    .register,.login {
+        font-size: .75rem;
+    }
+    .register .form-control {
+        padding-top: .25rem;
+        padding-bottom: .25rem;
+    }
+
+    .form-label {
+        font-weight: bold;
+    }
+}
+
+@media screen and (max-width:460px) {
+    .authentication-basic {
+        width: 90% !important;
+    }
+
+    .register {
+
+    }
+}

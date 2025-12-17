@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <title>Home</title>
+    <th:block th:replace="~{fragmentsLibrary/head :: heads}"></th:block>
+</head>
+
+<body>
+    Hello
+</body>
+<th:block th:replace="~{fragmentsLibrary/script :: scripts}"></th:block>
+
+<script>
+    console.log('dd')
+    const BEARER = "Bearer ";
+	const userId = localStorage.getItem('userId');
+	const role = localStorage.getItem('role');
+
+	function createAuthorizationHeader() {
+		return {
+			'Authorization': BEARER + localStorage.getItem('jwt'),
+			'Content-Type': 'application/json',
+		};
+	}
+
+	async function authorization() {
+		const response = await fetch(`/user/home`, { //localhost:8080/login
+			method: "get",
+			headers: createAuthorizationHeader()
+		});
+		console.log(response.body)
+	}
+
+	authorization();
+</script>
+</html>

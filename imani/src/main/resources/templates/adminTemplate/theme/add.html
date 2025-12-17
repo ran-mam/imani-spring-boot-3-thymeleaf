@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" data-theme="theme-default" data-assets-path="@{/assets/}">
+
+<head>
+    <title>Add post theme</title>
+    <th:block th:replace="~{fragmentsLibrary/head :: heads}"></th:block>
+    <link rel="stylesheet" th:href="@{/vendor/css/menu.css}" />
+
+</head>
+<style>
+    .form-label {
+        font-weight: 500;
+    }
+</style>
+
+<body>
+    <div id="navbar" class="navbar navbar-light bg-white shadow-sm">
+        <div class="container-fluid">
+            <!-- header -->
+            <th:block th:replace="~{/adminTemplate/fragments/header :: header}"></th:block>
+            <!-- header -->
+
+            <!-- menu offcanvas -->
+            <th:block th:replace="~{/adminTemplate/fragments/menu :: menu}"></th:block>
+            <!-- menu offcanvas -->
+        </div>
+    </div>
+
+    <!-- content -->
+    <div id="main-content">
+        <!-- success message -->
+        <div th:if="${succMsgCreate != null}" class="toast-container position-fixed bottom-0 end-0 p-3">
+            <div class="toast align-items-center text-bg-success border-0" role="alert"
+                th:classappend="${succMsgCreate} ? 'show' : ''" aria-live="assertive" aria-atomic="true">
+                <div class="d-flex">
+                    <div class="toast-body" th:text="${succMsgCreate}"></div>
+                    <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"
+                        aria-label="Close"></button>
+                </div>
+            </div>
+        </div>
+        <!-- success message -->
+        <div class="card border-0 shadow">
+            <div class="card-header bg-primary text-light">
+                <h3>Créer thème</h3>
+            </div>
+            <div class="card-body">
+                <form th:action="@{/admin/add-theme}" th:object="${theme}" method="post" enctype="multipart/form-data">
+                    <div class="divider divider-primary text-primary">
+                        <div class="divider-text"><strong>Premier page</strong></div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Nom du thème</label>
+                        <input type="text" class="form-control" name="name">
+                        <p></p>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Description</label>
+                        <textarea type="text" class="form-control" name="description" rows="5"></textarea>
+                        <p></p>
+                    </div>
+                    <!-- logofile -->
+                    <div class="mb-3">
+                        <label class="form-label">Logo</label>
+                        <input type="file" class="form-control" name="logoFile">
+                        <p></p>
+                    </div>
+                    <!-- logofile -->
+                    <div class="mb-3">
+                        <label class="form-label">Title</label>
+                        <input type="text" class="form-control" name="title">
+                        <p></p>
+                    </div>
+                    <div class="row">
+                        <div class="mb-3 col-sm-6">
+                            <label class="form-label">Background image</label>
+                            <input type="file" class="form-control" name="backgroundImageFile">
+                            <p id="message-bg-img"></p>
+                        </div>
+                        <div class="mb-3 col-sm-6">
+                            <label class="form-label">Background color</label>
+                            <input type="color" class="form-control" name="backgroundColor">
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Text color</label>
+                        <input type="color" class="form-control" name="textColor">
+                    </div>
+                    <div class="divider divider-primary text-primary">
+                        <div class="divider-text"><strong>Boutton</strong></div>
+                    </div>
+                    <div class="row">
+                        <div class="mb-3 col-sm-6">
+                            <label class="form-label">Button color</label>
+                            <input type="color" class="form-control" name="buttonColor">
+                        </div>
+                        <div class="mb-3 col-sm-6">
+                            <label class="form-label">Text color button</label>
+                            <input type="color" class="form-control" name="textColorButton">
+                        </div>
+                    </div>
+                    <div class="divider divider-primary text-primary">
+                        <div class="divider-text"><strong>Header</strong></div>
+                    </div>
+                    <div class="row">
+                        <div class="mb-3 col-sm-6">
+                            <label class="form-label">Background image header</label>
+                            <input type="file" class="form-control" name="backgroundImageHeaderFile">
+                            <p></p>
+                        </div>
+                        <div class="mb-3 col-sm-6">
+                            <label class="form-label">Text color button</label>
+                            <input type="color" class="form-control" name="textColorHeader">
+                        </div>
+                    </div>
+                    <div class="divider divider-primary text-primary">
+                        <div class="divider-text"><strong>Home</strong></div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Background color home</label>
+                        <input type="color" class="form-control" name="backgroundColorHome">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Background image home</label>
+                        <input type="file" class="form-control" name="backgroundImageHomeFile">
+                        <p></p>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Title color home</label>
+                        <input type="color" class="form-control" name="titleColorHome">
+                    </div>
+                    <div class="divider divider-primary text-primary">
+                        <div class="divider-text"><strong>Active</strong></div>
+                    </div>
+                    <div class="form-check mb-3">
+                        <input class="form-check-input" type="checkbox" name="active">
+                        <label class="form-label">Activer theme</label>
+                    </div>
+                    <div class="text-end">
+                        <button disabled id="submit" type="submit" class="btn btn-primary p-2 w-25">Ajouter</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <!-- content -->
+
+</body>
+<th:block th:replace="~{fragmentsLibrary/script :: scripts}"></th:block>
+<script th:src="@{/vendor/js/menu.js}"></script>
+
+<!-- success message js -->
+<script th:if="${succMsgCreate != null}">
+    document.addEventListener('DOMContentLoaded', function () {
+        var toastEl = document.querySelector('.toast');
+        if (toastEl) {
+            var toast = new bootstrap.Toast(toastEl);
+            toast.show();
+        }
+    });
+</script>
+<!-- success message js -->
+
+<script>
+    const formControls = {
+        name: document.querySelector('[name="name"]'),
+        description: document.querySelector('[name="description"]'),
+        logoFile: document.querySelector('[name="logoFile"]'),
+        title: document.querySelector('[name="title"]'),
+        bgImgFile: document.querySelector('[name="backgroundImageFile"'),
+        bgImgHeaderFile: document.querySelector('[name="backgroundImageHeaderFile"]'),
+        bgImgHomeFile: document.querySelector('[name="backgroundImageHomeFile"]')
+    };
+
+    const formMessages = {
+        name: formControls.name.nextElementSibling,
+        description: formControls.description.nextElementSibling,
+        logoFile: formControls.logoFile.nextElementSibling,
+        title: formControls.title.nextElementSibling,
+        bgImgFile: formControls.bgImgFile.nextElementSibling,
+        bgImgHeaderFile: formControls.bgImgHeaderFile.nextElementSibling,
+        bgImgHomeFile: formControls.bgImgHomeFile.nextElementSibling
+    };
+
+    const formValidations = {
+        name: false,
+        description: false,
+        logoFile: false,
+        title: false,
+        bgImgFile: false,
+        bgImgHeaderFile: false,
+        bgImgHomeFile: false
+    };
+
+    const btnSubmit = document.getElementById('submit');
+
+    formControls.name.addEventListener('input', e => {
+        validateField('name', e.target.value.trim() !== '', formMessages.name, 'Veuillez insérer nom du thème');
+    });
+
+    formControls.description.addEventListener('input', e => {
+        validateField('description', e.target.value.trim() !== '', formMessages.description, 'Veuillez insérer description');
+    });
+
+    formControls.logoFile.addEventListener('input', e => {
+        validateField('logoFile', isImageFile(e.target), formMessages.logoFile, 'Veuillez insérer logo de type fichier image');
+    });
+
+    formControls.title.addEventListener('input', e => {
+        validateField('title', e.target.value.trim() !== '', formMessages.title, 'Veuillez insérer titre');
+    });
+
+    formControls.bgImgFile.addEventListener('input', e => {
+        validateField('bgImgFile', isImageFile(e.target), formMessages.bgImgFile, 'Veuillez insérer background image de type fichier image');
+    });
+
+    formControls.bgImgHeaderFile.addEventListener('input', e => {
+        validateField('bgImgHeaderFile', isImageFile(e.target), formMessages.bgImgHeaderFile, 'Veuillez insérer background image header de type fichier image');
+    });
+
+    formControls.bgImgHomeFile.addEventListener('input', e => {
+        validateField('bgImgHomeFile', isImageFile(e.target), formMessages.bgImgHomeFile, 'Veuillez insérer  background image home de type fichier image');
+    });
+
+    function toggleSubmit() {
+        const allValid = Object.values(formValidations).every(Boolean);
+    console.log(allValid)
+
+        btnSubmit.disabled = !allValid;
+    }
+
+    function validateField(field, isValid, messageElem, message) {
+        formValidations[field] = isValid;
+        if (isValid) showValid(messageElem);
+        else showError(messageElem, message);
+
+        toggleSubmit();
+    }
+
+    function showError(elem, msg) {
+        elem.innerHTML = `<i class="bi bi-exclamation-circle"></i> ${msg}`;
+        elem.style.color = 'var(--bs-danger)';
+    }
+
+    function showValid(elem) {
+        elem.innerHTML = `<i class="bi bi-check-circle"></i> Valide`;
+        elem.style.color = 'var(--bs-success)';
+    }
+
+    function isImageFile(input) {
+        var isValidImg = false;
+        for (let ex of ['.jpeg', '.png', '.jpg', '.jfif', '.gif', '.bmp', '.webp', '.tif']) {
+            if (input.value.endsWith(ex)) {
+                isValidImg = true;
+                break;
+            }
+        }
+        return isValidImg;
+    }
+</script>
+
+</html>

@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" data-theme="theme-default" data-assets-path="@{/assets/}">
+
+<head>
+    <title>Add post media</title>
+    <th:block th:replace="~{fragmentsLibrary/head :: heads}"></th:block>
+    <link rel="stylesheet" th:href="@{/vendor/css/menu.css}" />
+
+</head>
+<style>
+    [id*="parent-input"] {
+        display: none;
+    }
+
+    .form-label {
+        font-weight: 500;
+    }
+
+    .alert {
+        position: absolute;
+        top: 5%;
+        right: 3%;
+        border: 0;
+    }
+</style>
+
+<body>
+    <div id="navbar" class="navbar navbar-light bg-white shadow-sm">
+        <div class="container-fluid">
+            <!-- header -->
+            <th:block th:replace="~{/adminTemplate/fragments/header :: header}"></th:block>
+            <!-- header -->
+
+            <!-- menu offcanvas -->
+            <th:block th:replace="~{/adminTemplate/fragments/menu :: menu}"></th:block>
+            <!-- menu offcanvas -->
+        </div>
+    </div>
+
+    <!-- content -->
+    <div id="main-content">
+        <!-- success message -->
+        <div th:if="${succMsgCreate != null}" class="toast-container position-fixed bottom-0 end-0 p-3">
+            <div class="toast align-items-center text-bg-success border-0" role="alert"
+                th:classappend="${succMsgCreate} ? 'show' : ''" aria-live="assertive" aria-atomic="true">
+                <div class="d-flex">
+                    <div class="toast-body" th:text="${succMsgCreate}"></div>
+                    <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"
+                        aria-label="Close"></button>
+                </div>
+            </div>
+        </div>
+        <!-- success message -->
+        <div class="card border-0 shadow">
+            <div class="card-header bg-primary text-white">
+                <h3>Créer média</h3>
+            </div>
+            <div class="card-body">
+                <form th:action="@{/admin/add-media}" th:object="${media}" method="post" enctype="multipart/form-data">
+                    <div class="mb-3">
+                        <label class="form-label">Nom</label>
+                        <input type="text" class="form-control" id="input-name" name="name" />
+                        <p id="message-name"></p>
+                    </div>
+
+                    <!-- select type media -->
+                    <div class="mb-3">
+                        <label class="form-label">Type</label>
+                        <select class="form-select" name="type_id" id="select-media">
+                            <option selected>---Séléctionnez votre type media---</option>
+                            <option value="image">Image</option>
+                            <option value="audio">Audio</option>
+                            <option value="video">Video</option>
+                        </select>
+                        <p id="message-select-media"></p>
+                    </div>
+                    <!-- select type input -->
+                    <div class="mb-3">
+                        <label class="form-label">Catégorie</label>
+                        <select class="form-select" id="select-type" disabled>
+                            <option selected>--Choisissez---</option>
+                            <option value="fichier">Fichier</option>
+                            <option value="url">Lien</option>
+                        </select>
+                        <p id="message-select-type"></p>
+                    </div>
+
+                    <!-- input file -->
+                    <div class="mb-3" id="parent-input-file">
+                        <label class="form-label">File</label>
+                        <input class="form-control" id="input-file" name="urlFile" type="file">
+                        <p id="message-file"></p>
+                    </div>
+                    <!-- input url -->
+                    <div class="mb-3" id="parent-input-url">
+                        <label class="form-label">Lien</label>
+                        <input class="form-control" id="input-url" type="text" placeholder="Entrer ici l'url du media"
+                            name="url">
+                        <p id="message-url"></p>
+                    </div>
+                    <!-- input vignette -->
+                    <div class="mb-3" id="parent-input-vignette">
+                        <label class="form-label">Vignette</label>
+                        <input class="form-control" id="input-vignette" name="vignetteFile" type="file">
+                        <p id="message-vignette"></p>
+                    </div>
+
+                    <div class="text-end">
+                        <button type="submit" id="add-submit" class="btn btn-primary mt-2 w-25 p-2" disabled>Ajouter</button>
+                    </div>
+                </form>
+            </div>
+
+        </div>
+    </div>
+    <!-- content -->
+
+</body>
+<th:block th:replace="~{fragmentsLibrary/script :: scripts}"></th:block>
+<script th:src="@{/vendor/js/menu.js}"></script>
+
+<!-- success message js -->
+<script th:if="${succMsgCreate != null}">
+    document.addEventListener('DOMContentLoaded', function () {
+        var toastEl = document.querySelector('.toast');
+        if (toastEl) {
+            var toast = new bootstrap.Toast(toastEl);
+            toast.show();
+        }
+    });
+</script>
+<!-- success message js -->
+ 
+<script>
+    //select option
+    const selectMedia = document.getElementById('select-media');
+    const selectType = document.getElementById('select-type');
+
+    //parent input
+    const parentInputFile = document.getElementById('parent-input-file');
+    const parentInputVignette = document.getElementById('parent-input-vignette');
+    const parentInputUrl = document.getElementById('parent-input-url');
+
+    // input
+    const inputName = document.getElementById('input-name');
+    var inputFile = document.getElementById('input-file');
+    var inputVignette = document.getElementById('input-vignette');
+    var inputUrl = document.getElementById('input-url');
+
+    //message
+    const messageName = document.getElementById('message-name');
+    const messageSelectMedia = document.getElementById('message-select-media');
+    const messageSelectType = document.getElementById('message-select-type');
+    const messageFile = document.getElementById('message-file');
+    const messageUrl = document.getElementById('message-url');
+    const messageVignette = document.getElementById('message-vignette');
+
+    //btn submit
+    const btnSubmit = document.getElementById('add-submit');
+
+    //extension name
+    const extensionAudio = ['.mp3', '.mpeg', '.mpga', '.m4p', '.aac', '.ogg', '.oga', '.wav'];
+    const extensionVideo = ['.mp4', '.m4v', '.mov'];
+    const extensionImage = ['.jpeg', '.png', '.jpg', '.jfif', '.gif', '.bmp', '.webp', '.tif'];
+
+    function reset() {
+        btnSubmit.setAttribute('disabled', '');
+
+        parentInputFile.style.display = 'none';
+        parentInputVignette.style.display = 'none';
+        parentInputUrl.style.display = 'none';
+        inputFile.value = null;
+        inputVignette.value = null;
+        inputUrl.value = null;
+    }
+
+    inputName.addEventListener('input', function () {
+        if (inputName.value.length > 0) validMessage(messageName);
+        else errorMessage(messageName, 'Veuiller inserer nom du media')
+    })
+
+    var selectedMedia = '';
+    selectMedia.addEventListener('change', function () {
+        if (selectMedia.options.selectedIndex != 0) {
+            validMessage(messageSelectMedia);
+            selectType.removeAttribute('disabled');
+        }
+        else {
+            errorMessage(messageSelectMedia, 'Veuillez selectionner type media!');
+            selectType.setAttribute('disabled', '');
+        }
+
+        selectedMedia = this.value;
+
+        selectType.options.selectedIndex = 0;
+        messageSelectType.innerHTML = '';
+        messageUrl.innerHTML = '';
+        messageVignette.innerHTML = '';
+        messageFile.innerHTML = '';
+        reset();
+    })
+
+    var selectedType = '';
+    selectType.addEventListener('change', function () {
+        if (selectType.options.selectedIndex != 0) validMessage(messageSelectType)
+        else errorMessage(messageSelectType, 'Veuillez selectionner type d\'insertion!');
+
+        selectedType = this.value;
+
+        messageUrl.innerHTML = '';
+        messageFile.innerHTML = '';
+        messageVignette.innerHTML = '';
+        reset();
+
+        if (this.value == 'url') {
+            if (selectedMedia == 'image')
+                parentInputUrl.style.display = 'block';
+            else if (selectedMedia == 'audio' || selectedMedia == 'video') {
+                parentInputUrl.style.display = 'block';
+                parentInputVignette.style.display = 'block';
+            }
+        } else if (this.value == 'fichier') {
+            if (selectedMedia == 'image')
+                parentInputFile.style.display = 'block';
+            else if (selectedMedia == 'audio' || selectedMedia == 'video') {
+                parentInputFile.style.display = 'block';
+                parentInputVignette.style.display = 'block';
+            }
+        }
+    });
+
+    inputFile.addEventListener('input', function () {
+        if (selectedMedia == 'image') {
+            if (checkInputFile(inputFile, extensionImage))
+                validMessage(messageFile);
+            else
+                errorMessage(messageFile, 'Veuillez inserer type image')
+        }
+        else if (selectedMedia == 'audio') {
+            if (checkInputFile(inputFile, extensionAudio))
+                validMessage(messageFile);
+            else
+                errorMessage(messageFile, 'Veuillez inserer type audio')
+        }
+        else if (selectedMedia == 'video') {
+            if (checkInputFile(inputFile, extensionVideo))
+                validMessage(messageFile);
+            else
+                errorMessage(messageFile, 'Veuillez inserer type video')
+        }
+    });
+
+    inputVignette.addEventListener('input', function () {
+        if (checkInputFile(inputVignette, extensionImage))
+            validMessage(messageVignette);
+        else
+            errorMessage(messageVignette, 'Veuillez inserer type image')
+    });
+
+    inputUrl.addEventListener('input', function () {
+        if (selectedMedia == 'audio' || selectedMedia == 'video') {
+            if (checkInputIsYoutube(this)) {
+                if (this.value.startsWith('https://www.youtube.com/watch?v=')) validMessage(messageUrl);
+                else errorMessage(messageUrl, 'Youtube invalid');
+            } else {
+                if (this.value.length > 1) validMessage(messageUrl);
+                else errorMessage(messageUrl, 'Veuiller remplir url')
+            }
+        } else {
+            if (this.value.length > 1) validMessage(messageUrl);
+            else errorMessage(messageUrl, 'Veuiller remplir url')
+        }
+    });
+
+    window.oninput = function () {
+        var isValidSelectMedia = false;
+
+        if (selectedType == 'url') {
+            if (selectedMedia == 'image') {
+                isValidSelectMedia = messageUrl.innerHTML.includes('valid');
+            } else if (selectedMedia == 'audio' || selectedMedia == 'video') {
+                var isValid = [false, false];
+                isValid[0] = messageUrl.innerHTML.includes('valid');
+                isValid[1] = messageVignette.innerHTML.includes('valid');
+
+                isValidSelectMedia = isValid.includes(false) ? false : true;
+            }
+        } else if (selectedType == 'fichier') {
+            if (selectedMedia == 'image') {
+                isValidSelectMedia = messageFile.innerHTML.includes('valid');
+            } else if (selectedMedia == 'audio' || selectedMedia == 'video') {
+                var isValid = [false, false];
+                isValid[0] = messageFile.innerHTML.includes('valid');
+                isValid[1] = messageVignette.innerHTML.includes('valid');
+
+                isValidSelectMedia = isValid.includes(false) ? false : true;
+            }
+        }
+
+        if (isValidSelectMedia) {
+            if (messageName.innerHTML.includes('valid'))
+                btnSubmit.removeAttribute('disabled');
+            else
+                btnSubmit.setAttribute('disabled', '');
+        }
+        else {
+            btnSubmit.setAttribute('disabled', '');
+        }
+    }
+
+    function errorMessage(messageHTMLElement, message) {
+        messageHTMLElement.innerHTML = `<i class="bi bi-exclamation-circle"></i> ${message}`;
+        messageHTMLElement.style.color = 'var(--bs-danger)';
+    }
+
+    function validMessage(messageHTMLElement) {
+        messageHTMLElement.innerHTML = '<i class="bi bi-check-circle"></i> valid', 'var(--bs-success)';
+        messageHTMLElement.style.color = 'var(--bs-success)';
+    }
+
+    function checkInputIsYoutube(input) {
+        return input.value.match('www.youtube.com');
+    }
+
+    function extractYouTubeVideoId(url) {
+        var match = url.match(
+            /(?:youtube\.com\/(?:[^\/\n\s]+\/\S+\/|(?:v|e(?:mbed)?)\/|\S*?[?&]v=)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+        return match ? match[1] : null;
+    }
+
+    function checkInputFile(input, extension) {
+        var isValid = false;
+        for (let ex of extension) {
+            if (input.value.toLowerCase().endsWith(ex)) {
+                isValid = true;
+                break;
+            }
+        }
+        return isValid;
+    }
+</script>
+<!-- <script>
+    //select option
+    const selectMedia = document.getElementById('select-media');
+    const selectType = document.getElementById('select-type');
+
+    //parent input
+    const parentInputFile = document.getElementById('parent-input-file');
+    const parentInputVignette = document.getElementById('parent-input-vignette');
+    const parentInputUrl = document.getElementById('parent-input-url');
+
+    // input
+    const inputName = document.getElementById('input-name');
+    var inputFile = document.getElementById('input-file');
+    var inputVignette = document.getElementById('input-vignette');
+    var inputUrl = document.getElementById('input-url');
+
+    //message
+    const messageName = document.getElementById('message-name');
+    const messageSelectMedia = document.getElementById('message-select-media');
+    const messageSelectType = document.getElementById('message-select-type');
+    const messageFile = document.getElementById('message-file');
+    const messageUrl = document.getElementById('message-url');
+    const messageVignette = document.getElementById('message-vignette');
+
+    var isValid = [false,false,false,false,false,false];
+
+    //btn submit
+    const btnSubmit = document.querySelector('button[type="submit"]');
+
+    //extension name
+    const extensionAudio = ['.mp3', '.ogg', '.wav'];
+    const extensionVideo = ['.mp4', '.ogg', '.wav'];
+    const extensionImage = ['.jpeg', '.png', '.jpg', "jfif", "gif"];
+
+    function reset() {
+        btnSubmit.setAttribute('disabled', '');
+
+        parentInputFile.style.display = 'none';
+        parentInputVignette.style.display = 'none';
+        parentInputUrl.style.display = 'none';
+        inputFile.value = null;
+        inputVignette.value = null;
+        inputUrl.value = null;
+    }
+
+    inputName.addEventListener('input', function () {
+        isValid[0] = this.value.trim() != '';
+        if (isValid[0]) validMessage(messageName);
+        else errorMessage(messageName, 'Veuiller inserer nom')
+    })
+
+    var selectedMedia = '';
+    selectMedia.addEventListener('input', function () {
+        isValid[1] = selectMedia.options.selectedIndex != 0
+        if (isValid[1]) {
+            validMessage(messageSelectMedia);
+            selectType.removeAttribute('disabled');
+        }
+        else {
+            errorMessage(messageSelectMedia, 'Veuillez selectionner type media!');
+            selectType.setAttribute('disabled', '');
+        }
+
+        selectedMedia = this.value;
+
+        selectType.options.selectedIndex = 0;
+        messageSelectType.innerHTML = '';
+        messageUrl.innerHTML = '';
+        messageVignette.innerHTML = '';
+        messageFile.innerHTML = '';
+        reset();
+    })
+
+    var selectedType = '';
+    selectType.addEventListener('input', function () {
+        isValid[2] = selectType.options.selectedIndex != 0;
+        if (isValid[2]) validMessage(messageSelectType)
+        else errorMessage(messageSelectType, 'Veuillez selectionner type d\'insertion!');
+
+        selectedType = this.value;
+
+        messageUrl.innerHTML = '';
+        messageFile.innerHTML = '';
+        messageVignette.innerHTML = '';
+        reset();
+
+        if (this.value == 'url') {
+            if (selectedMedia == 'image')
+                parentInputUrl.style.display = 'block';
+            else if (selectedMedia == 'audio' || selectedMedia == 'video') {
+                parentInputUrl.style.display = 'block';
+                parentInputVignette.style.display = 'block';
+            }
+        } else if (this.value == 'fichier') {
+            if (selectedMedia == 'image')
+                parentInputFile.style.display = 'block';
+            else if (selectedMedia == 'audio' || selectedMedia == 'video') {
+                parentInputFile.style.display = 'block';
+                parentInputVignette.style.display = 'block';
+            }
+        }
+    });
+
+    inputFile.addEventListener('input', function () {
+        if (selectedMedia == 'image') {
+            isValid[3] = checkInputFile(inputFile, extensionImage);
+            if (isValid[3])
+                validMessage(messageFile);
+            else
+                errorMessage(messageFile, 'Veuillez inserer type image')
+        }
+        else if (selectedMedia == 'audio') {
+            isValid[3] = checkInputFile(inputFile, extensionAudio);
+            if (isValid[3])
+                validMessage(messageFile);
+            else
+                errorMessage(messageFile, 'Veuillez inserer type audio')
+        }
+        else if (selectedMedia == 'video') {
+            isValid[3] = checkInputFile(inputFile, extensionVideo);
+            if (isValid[3])
+                validMessage(messageFile);
+            else
+                errorMessage(messageFile, 'Veuillez inserer type video')
+        }
+    })
+
+    inputVignette.addEventListener('input', function () {
+        isValid[4] = checkInputFile(inputVignette, extensionImage);
+        if (isValid[4])
+            validMessage(messageVignette);
+        else
+            errorMessage(messageVignette, 'Veuillez inserer type image')
+    })
+
+    inputUrl.addEventListener('input', function () {
+        if (selectedMedia == 'audio' || selectedMedia == 'video') {
+            if (checkInputIsYoutube(this)) {
+                isValid[5] = this.value.startsWith('https://www.youtube.com/watch?v=');
+                if (isValid[5]) validMessage(messageUrl);
+                else errorMessage(messageUrl, 'Youtube invalid');
+            } else {
+                if (this.value.length > 1) validMessage(messageUrl);
+                else errorMessage(messageUrl, 'Veuiller remplir url')
+            }
+        } else {
+            isValid[5] = this.value.trim() != '';
+            if (isValid[5]) validMessage(messageUrl);
+            else errorMessage(messageUrl, 'Veuiller remplir url')
+        }
+    })
+
+    window.oninput = function () {
+        
+        console.log(isValid)
+        console.log(countTrue(isValid));
+        if (selectedType == 'url') {
+            if (selectedMedia == 'image') {
+               if(count(true) == 4) btnSubmit.removeAttribute('disabled');
+               else btnSubmit.setAttribute('disabled', '');
+            } else if (selectedMedia == 'audio' || selectedMedia == 'video') {
+               
+            }
+        } else if (selectedType == 'fichier') {
+            if (selectedMedia == 'image') {
+                
+            } else if (selectedMedia == 'audio' || selectedMedia == 'video') {
+                
+            }
+        }
+    }
+
+    function errorMessage(messageHTMLElement, message) {
+        messageHTMLElement.innerHTML = `<i class="bi bi-exclamation-circle"></i> ${message}`;
+        messageHTMLElement.style.color = 'var(--bs-danger)';
+    }
+
+    function validMessage(messageHTMLElement) {
+        messageHTMLElement.innerHTML = '<i class="bi bi-check-circle"></i> valid', 'var(--bs-success)';
+        messageHTMLElement.style.color = 'var(--bs-success)';
+    }
+
+    function checkInputIsYoutube(input) {
+        return input.value.match('www.youtube.com');
+    }
+
+    function extractYouTubeVideoId(url) {
+        var match = url.match(
+            /(?:youtube\.com\/(?:[^\/\n\s]+\/\S+\/|(?:v|e(?:mbed)?)\/|\S*?[?&]v=)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+        return match ? match[1] : null;
+    }
+
+    function checkInputFile(input, extension) {
+        var isValid = false;
+        for (let ex of extension) {
+            if (input.value.toLowerCase().endsWith(ex)) {
+                isValid = true;
+                break;
+            }
+        }
+        return isValid;
+    }
+</script> -->
+
+</html>

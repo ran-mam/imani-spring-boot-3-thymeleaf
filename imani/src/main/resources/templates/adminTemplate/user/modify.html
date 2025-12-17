@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" data-theme="theme-default" data-assets-path="@{/assets/}">
+
+<head>
+    <title>Post</title>
+    <th:block th:replace="~{fragmentsLibrary/head :: heads}"></th:block>
+    <link rel="stylesheet" th:href="@{/vendor/css/menu.css}" />
+</head>
+<style>
+    label {
+        font-weight: 500;
+    }
+
+    .main-form {
+        max-width: 300px;
+    }
+</style>
+
+<body>
+    <div id="navbar" class="navbar navbar-light bg-white shadow-sm">
+        <div class="container-fluid">
+            <!-- header -->
+            <th:block th:replace="~{/adminTemplate/fragments/header :: header}"></th:block>
+            <!-- header -->
+
+            <!-- menu offcanvas -->
+            <th:block th:replace="~{/adminTemplate/fragments/menu :: menu}"></th:block>
+            <!-- menu offcanvas -->
+        </div>
+    </div>
+
+    <!-- content -->
+    <div id="main-content">
+        <!-- success message -->
+        <div th:if="${succMsgUpdate != null}" class="toast-container position-fixed bottom-0 end-0 p-3">
+            <div class="toast align-items-center text-bg-success border-0" role="alert"
+                th:classappend="${succMsgUpdate} ? 'show' : ''" aria-live="assertive" aria-atomic="true">
+                <div class="d-flex">
+                    <div class="toast-body" th:text="${succMsgUpdate}"></div>
+                    <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"
+                        aria-label="Close"></button>
+                </div>
+            </div>
+        </div>
+        <!-- success message -->
+        <div class="card border-0 shadow">
+            <div class="card-header bg-primary text-light">
+                <h3>Detail user</h3>
+            </div>
+            <div class="card-body">
+                <div class="mb-5 main-form">
+                    <label>Role</label>
+                    <form th:action="@{'/admin/modify-user/' + ${user.id}}" method="post">
+                        <!-- Hidden field to ensure user.id is submitted -->
+                        <select class="form-select" name="roleName" onchange="this.form.submit()">
+                            <option selected>--Changer role--</option>
+                            <option th:each="role : ${roles}" th:text="${role.name}"></option>
+                        </select>
+
+                        <!-- <div class="form-check" th:each="role : ${roles}">
+                            <input class="form-check-input" name="roleName" onchange="this.form.submit()"  type="checkbox" />
+                            <label class="form-check-label" th:text="${role.name}"></label>
+                        </div> -->
+
+                    </form>
+                </div>
+                <div class="row">
+                    <div class="col-md-6">
+                        <img src="" alt="" width="200px" height="200px">
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-2">
+                            <label>Nom de famille : </label>
+                            <span th:text="${user.firstName}"></span>
+                        </div>
+                        <div class="mb-2">
+                            <label>Prénom : </label>
+                            <span th:text="${user.lastName}"></span>
+                        </div>
+                        <div class="mb-2">
+                            <label>Sexe : </label>
+                            <span th:text="${user.sex}"></span>
+                        </div>
+                        <div class="mb-2">
+                            <label>Adresse email : </label>
+                            <span th:text="${user.username}"></span>
+                        </div>
+                        <div class="mb-2">
+                            <label>Téléphone : </label>
+                            <span th:text="${user.phone}"></span>
+                        </div>
+                        <div class="mb-2">
+                            <label>Pseudo : </label>
+                            <span th:text="${user.pseudo}"></span>
+                        </div>
+                        <div class="mb-2">
+                            <label>Role : </label>
+                            <span th:each="role : ${user.roles}"> [[${role.name}]]</span>
+                            <span th:if="${user.roles.isEmpty()}" class="text-danger fw-bold">Sans role</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+    <!-- content -->
+
+</body>
+<th:block th:replace="~{fragmentsLibrary/script :: scripts}"></th:block>
+<script th:src="@{/vendor/js/menu.js}"></script>
+<!-- success message js -->
+<script th:if="${succMsgUpdate != null}">
+    document.addEventListener('DOMContentLoaded', function () {
+        var toastEl = document.querySelector('.toast');
+        if (toastEl) {
+            var toast = new bootstrap.Toast(toastEl);
+            toast.show();
+        }
+    });
+</script>
+<!-- success message js -->
+
+</html>

@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" data-theme="theme-default" data-assets-path="@{/assets/}">
+
+<head>
+    <title>Post</title>
+    <th:block th:replace="~{fragmentsLibrary/head :: heads}"></th:block>
+    <link rel="stylesheet" th:href="@{/vendor/css/menu.css}" />
+</head>
+<style>
+
+</style>
+
+<body>
+    <div id="navbar" class="navbar navbar-light bg-white shadow-sm">
+        <div class="container-fluid">
+            <!-- header -->
+            <th:block th:replace="~{/adminTemplate/fragments/header :: header}"></th:block>
+            <!-- header -->
+
+            <!-- menu offcanvas -->
+            <th:block th:replace="~{/adminTemplate/fragments/menu :: menu}"></th:block>
+            <!-- menu offcanvas -->
+        </div>
+    </div>
+
+    <!-- content -->
+    <div id="main-content">
+        <!-- success message -->
+        <div th:if="${succMsgDelete != null}" class="toast-container position-fixed bottom-0 end-0 p-3">
+            <div class="toast align-items-center text-bg-success border-0" role="alert"
+                th:classappend="${succMsgDelete} ? 'show' : ''" aria-live="assertive" aria-atomic="true">
+                <div class="d-flex">
+                    <div class="toast-body" th:text="${succMsgDelete}"></div>
+                    <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"
+                        aria-label="Close"></button>
+                </div>
+            </div>
+        </div>
+        <div th:if="${succMsgUpdate != null}" class="toast-container position-fixed bottom-0 end-0 p-3">
+            <div class="toast align-items-center text-bg-success border-0" role="alert"
+                th:classappend="${succMsgUpdate} ? 'show' : ''" aria-live="assertive" aria-atomic="true">
+                <div class="d-flex">
+                    <div class="toast-body" th:text="${succMsgUpdate}"></div>
+                    <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"
+                        aria-label="Close"></button>
+                </div>
+            </div>
+        </div>
+        <!-- success message -->
+        <div class="card border-0 shadow">
+            <div class="card-header d-flex bg-primary">
+                <h3 class="text-white">Liste post</h3>
+                <h3 class="ms-auto bg-light px-2 rounded-3" th:text="${posts.totalElements}"></h3>
+            </div>
+            <div class="card-body bg-light">
+                <div th:if="${posts.content.isEmpty()}" class="text-center">Post type est vide</div>
+                <table th:if="${!posts.content.isEmpty()}" class="table">
+                    <thead class="table-light">
+                        <tr>
+                            <th scope="col">Type</th>
+                            <th scope="col">Title</th>
+                            <th scope="col">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="post : ${posts.content}">
+                            <td th:text="${post.postType.name}"></td>
+                            <td th:text="${post.title}"></td>
+                            <td>
+                                <div class="d-flex gap-3 justify-content-center">
+                                    <span class="bi bi-pencil text-primary" data-bs-toggle="modal"
+                                        data-bs-target="#modalEdit" th:attr="data-id=${post.id},
+                                        data-posttype-id=${post.postType.id},
+                                        data-posttype-name=${post.postType.name},
+                                        data-content=${post.content},
+                                        data-title=${post.title},
+                                        data-summary=${post.summary},
+                                        data-media-id=${post.media.id},
+                                        data-media-url=${post.media.url},
+                                        data-media-vignette=${post.media.vignette}"></span>
+                                    <span class="bi bi-trash text-danger" data-bs-toggle="modal"
+                                        th:attr="data-id=${post.id},data-title=${post.title}"
+                                        data-bs-target="#modalDelete"></span>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <!-- pagination -->
+        <div th:if="${totalPages > 1}" class="d-flex justify-content-center mt-4">
+            <nav>
+                <ul class="pagination">
+                    <li class="page-item" th:classappend="${posts.first} ? 'disabled'">
+                        <a class="page-link" th:href="@{/admin/post(page=${currentPage - 1})}">précédent</a>
+                    </li>
+                    <li class="page-item" th:each="pageNum : ${pageNumbers}"
+                        th:classappend="${pageNum == currentPage} ? 'active'">
+
+                        <span th:if="${pageNum == -1 || pageNum == -2}">...</span>
+
+                        <a class="page-link" th:if="${pageNum != -1 && pageNum != -2}"
+                            th:href="@{/admin/post(page=${pageNum})}" th:text="${pageNum + 1}">1</a>
+                    </li>
+
+                    <li class="page-item" th:classappend="${posts.last} ? 'disabled'">
+                        <a class="page-link" th:href="@{/admin/post(page=${currentPage + 1})}">suivant</a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+        <!-- pagination -->
+    </div>
+    <!-- content -->
+
+    <!-- modal edit -->
+    <div class="modal fade" id="modalEdit" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false"
+        role="dialog" aria-labelledby="modalTitleEdit" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-scrollable modal-dialog-centered modal-xl" role="document">
+            <div class="modal-content">
+                <div class="modal-header bg-primary ">
+                    <h5 class="modal-title text-light" id="modalTitleEdit">
+                        Modifier post
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="card-body">
+                        <form id="form-edit" method="post" enctype="multipart/form-data">
+                            <!-- user -->
+                            <input hidden type="text" th:value="${user.id}" name="userId">
+                            <!-- post id -->
+                            <input hidden type="text" name="id">
+
+                            <!-- postType -->
+                            <div class="mb-3">
+                                <label class="form-label">Type</label>
+                                <select class="form-select" name="postTypeId">
+                                    <option selected>--selectionner type--</option>
+                                    <option th:each="postType : ${postTypes}" th:text="${postType.name}">
+                                    </option>
+                                </select>
+                                <p></p>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Titre</label>
+                                <input type="text" class="form-control" name="title">
+                                <p></p>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Sommaire</label>
+                                <textarea type="text" class="form-control" name="summary"></textarea>
+                                <p></p>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Contenu</label>
+                                <textarea type="text" class="form-control" name="content" rows="4"></textarea>
+                                <p></p>
+                            </div>
+
+                            <!-- media -->
+                            <div class="mb-3">
+                                <label class="form-label">Media</label><br>
+                                <button type="button" class="btn btn-outline-success bi bi-plus fs-3 py-0"
+                                    data-bs-toggle="modal" data-bs-target="#modalMedia"></button>
+                                <input hidden type="text" name="mediaId">
+                                <p class="mt-1"></p>
+                                <div>
+                                    <div id="preview-media-vignette"></div>
+                                    <div id="preview-media-url"></div>
+                                </div>
+                            </div>
+                            <div class="d-flex justify-content-end">
+                                <button type="submit" id="submit-update"
+                                    class="btn btn-primary p-2 w-25">Enregistrer</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- modal edit -->
+
+    <!-- Modal media -->
+    <div class="modal fade" id="modalMedia" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false"
+        role="dialog" aria-labelledby="modalTitleId" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-scrollable modal-dialog-centered modal-xl" role="document">
+            <div class="modal-content bg-light">
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title">
+                        Media
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-toggle="modal" data-bs-target="#modalEdit"></button>
+                </div>
+                <div class="modal-body bg-light p-0">
+                    <div class="nav-align-top tab-pill mb-4">
+                        <ul class="nav nav-tabs" role="tablist">
+                            <li class="nav-item">
+                                <button id="nav-image" type="button" class="nav-link text-secondary active" role="tab"
+                                    data-bs-toggle="tab" data-bs-target="#navs-images" aria-controls="navs-images"
+                                    aria-selected="true">
+                                    Images
+                                </button>
+                            </li>
+                            <li class="nav-item">
+                                <button id="nav-audio" type="button" class="nav-link text-secondary" role="tab"
+                                    data-bs-toggle="tab" data-bs-target="#navs-audios" aria-controls="navs-audios"
+                                    aria-selected="false">
+                                    Audios
+                                </button>
+                            </li>
+                            <li class="nav-item">
+                                <button id="nav-video" type="button" class="nav-link text-secondary" role="tab"
+                                    data-bs-toggle="tab" data-bs-target="#navs-videos" aria-controls="navs-videos"
+                                    aria-selected="false">
+                                    Videos
+                                </button>
+                            </li>
+                        </ul>
+                        <div class="tab-content overflow-auto">
+                            <!-- image -->
+                            <div class="tab-pane fade active show" id="navs-images" role="tabpanel">
+                                <table class="table">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th scope="col">Nom media</th>
+                                            <th scope="col">Image</th>
+                                            <th scope="col">Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="mediaImageTable"></tbody>
+                                </table>
+
+                                <!-- pagination media image -->
+                                <nav>
+                                    <ul class="pagination d-flex justify-content-center my-3"
+                                        id="pagination-media-image">
+                                    </ul>
+                                </nav>
+                                <!-- pagination media image -->
+
+                            </div>
+                            <!-- audio -->
+                            <div class="tab-pane fade" id="navs-audios" role="tabpanel">
+                                <table class="table">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th scope="col">Nom media</th>
+                                            <th scope="col">Audio</th>
+                                            <th scope="col">Vignette</th>
+                                            <th scope="col">Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="mediaAudioTable"></tbody>
+                                </table>
+                                <!-- pagination media audio -->
+                                <nav>
+                                    <ul class="pagination d-flex justify-content-center my-3"
+                                        id="pagination-media-audio">
+                                    </ul>
+                                </nav>
+                                <!-- pagination media audio -->
+                            </div>
+                            <!-- video -->
+                            <div class="tab-pane fade" id="navs-videos" role="tabpanel">
+                                <table class="table">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th scope="col">Nom media</th>
+                                            <th scope="col">Video</th>
+                                            <th scope="col">Image</th>
+                                            <th scope="col">Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="mediaVideoTable"></tbody>
+                                </table>
+                                <!-- pagination media video -->
+                                <nav>
+                                    <ul class="pagination d-flex justify-content-center my-3"
+                                        id="pagination-media-video">
+                                    </ul>
+                                </nav>
+                                <!-- pagination media video -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- modal delete -->
+    <div class="modal fade" id="modalDelete" tabindex="-1" role="dialog" aria-labelledby="modalTitleId"
+        aria-hidden="true">
+        <div class="modal-dialog modal-dialog-scrollable modal-dialog-centered modal-md" role="document">
+            <div class="modal-content">
+                <div class="modal-header bg-primary">
+                    <h5 class="modal-title text-light" id="modalTitleId">
+                        Supprimer post
+                    </h5>
+                </div>
+                <div class="modal-body">
+                    <p id="message-modal"></p>
+                    <div class="text-end">
+                        <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Non</button>
+                        <a id="btn-delete" class="btn btn-primary btn-sm">Oui</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- modal delete -->
+</body>
+<th:block th:replace="~{fragmentsLibrary/script :: scripts}"></th:block>
+<script th:src="@{/vendor/js/menu.js}"></script>
+<script th:src="@{/vendor/js/environment.js}"></script>
+
+<!-- success message js -->
+<script th:if="${succMsgDelete != null}">
+    document.addEventListener('DOMContentLoaded', function () {
+        var toastEl = document.querySelector('.toast');
+        if (toastEl) {
+            var toast = new bootstrap.Toast(toastEl);
+            toast.show();
+        }
+    });
+</script>
+<script th:if="${succMsgUpdate != null}">
+    document.addEventListener('DOMContentLoaded', function () {
+        var toastEl = document.querySelector('.toast');
+        if (toastEl) {
+            var toast = new bootstrap.Toast(toastEl);
+            toast.show();
+        }
+    });
+</script>
+<!-- success message js -->
+
+<script>
+
+    const formControls = {
+        id: document.querySelector('[name="id"]'),
+        postType: document.querySelector('[name="postTypeId"]'),
+        title: document.querySelector('[name="title"]'),
+        summary: document.querySelector('[name="summary"]'),
+        content: document.querySelector('[name="content"]'),
+        media: document.querySelector('[name="mediaId"]')
+    };
+
+    const formMessages = {
+        postType: formControls.postType.nextElementSibling,
+        title: formControls.title.nextElementSibling,
+        summary: formControls.summary.nextElementSibling,
+        content: formControls.content.nextElementSibling,
+        media: formControls.media.nextElementSibling
+    }
+
+    const formValidations = {
+        postType: true,
+        title: true,
+        summary: true,
+        content: true,
+        media: true
+    };
+
+    //extension name
+    const extensionAudio = ['.mp3', '.mpeg', '.mpga', '.m4p', '.aac', '.ogg', '.oga', '.wav'];
+    const extensionVideo = ['.mp4', '.m4v', '.mov'];
+    const extensionImage = ['.jpeg', '.png', '.jpg', '.jfif', '.gif', '.bmp', '.webp', '.tif'];
+
+    const previewMediaVignette = document.getElementById('preview-media-vignette');
+    const previewMediaUrl = document.getElementById('preview-media-url');
+
+    const imgElVignette = document.createElement('img');
+    const imgElUrl = document.createElement('img');
+    const audioEl = document.createElement('audio');
+    const videoEl = document.createElement('video');
+
+    const btnSubmit = document.getElementById('submit-update');
+
+    let currentPost = {};
+    var currentPostId = null;
+
+    const updateModal = document.getElementById('modalEdit');
+
+    // modal edit
+    updateModal.addEventListener('show.bs.modal', function (event) {
+        if (currentPostId == null) {
+
+            const button = event.relatedTarget;
+
+            const id = button.getAttribute('data-id');
+            const postTypeId = button.getAttribute('data-posttype-id');
+            const postTypeName = button.getAttribute('data-posttype-name');
+            const title = button.getAttribute('data-title');
+            const content = button.getAttribute('data-content');
+            const summary = button.getAttribute('data-summary');
+            const mediaId = button.getAttribute('data-media-id');
+            const mediaUrl = button.getAttribute('data-media-url');
+            const mediaVignette = button.getAttribute('data-media-vignette');
+
+            currentPost = { id, postTypeId, postTypeName, title, content, summary, mediaId, mediaUrl, mediaVignette };
+            currentPostId = id;
+            removeChildPreview();
+
+            formControls.id.value = id;
+            formControls.postType.options[formControls.postType.selectedIndex].value = postTypeId;
+            formControls.postType.options[formControls.postType.selectedIndex].textContent = postTypeName;
+            formControls.title.value = title;
+            formControls.content.value = content;
+            formControls.summary.value = summary;
+            formControls.media.value = mediaId;
+
+            if (mediaVignette) {
+                imgElVignette.src = mediaVignette;
+                imgElVignette.style.width = '200px';
+                previewMediaVignette.appendChild(imgElVignette);
+            }
+
+            if (mediaUrl) {
+                if (checkExtensionUrl(mediaUrl, extensionImage)) {
+                    imgElUrl.src = mediaUrl;
+                    imgElUrl.style.width = '200px';
+                    previewMediaUrl.appendChild(imgElUrl);
+                } else if (checkExtensionUrl(mediaUrl, extensionAudio)) {
+                    audioEl.setAttribute('controls', '');
+                    audioEl.innerHTML = `<source src="${mediaUrl}" type="audio/mpeg">`;
+                    audioEl.classList.add('mt-2');
+                    previewMediaUrl.appendChild(audioEl);
+                } else if (checkExtensionUrl(mediaUrl, extensionVideo)) {
+                    videoEl.setAttribute('controls', '');
+                    videoEl.innerHTML = `<source src="${mediaUrl}" type="video/mp4">`;
+                    videoEl.classList.add('mt-2');
+                    videoEl.style.width = '320px';
+                    videoEl.style.height = '240px';
+                    previewMediaUrl.appendChild(videoEl);
+                }
+            }
+
+            document.getElementById('form-edit').action = `/admin/edit-post/${id}`;
+        }
+    });
+
+    updateModal.addEventListener('show.bs.modal', function () {
+        if (currentPostId != null) {
+            formControls.id.value = currentPost.id;
+            formControls.postType.options[formControls.postType.selectedIndex].value = currentPost.postTypeId;
+            formControls.postType.options[formControls.postType.selectedIndex].textContent = currentPost.postTypeName;
+            formControls.title.value = currentPost.title;
+            formControls.content.value = currentPost.content;
+            formControls.summary.value = currentPost.summary;
+            formControls.media.value = currentPost.mediaId;
+
+            if (currentPost.mediaVignette) {
+                imgElVignette.src = currentPost.mediaVignette;
+                imgElVignette.style.width = '200px';
+                previewMediaVignette.appendChild(imgElVignette);
+            }
+
+            if (currentPost.mediaUrl) {
+                if (checkExtensionUrl(currentPost.mediaUrl, extensionImage)) {
+                    imgElUrl.src = currentPost.mediaUrl;
+                    imgElUrl.style.width = '200px';
+                    previewMediaUrl.appendChild(imgElUrl);
+                } else if (checkExtensionUrl(currentPost.mediaUrl, extensionAudio)) {
+                    audioEl.setAttribute('controls', '');
+                    audioEl.innerHTML = `<source src="${currentPost.mediaUrl}" type="audio/mpeg">`;
+                    audioEl.classList.add('mt-2');
+                    previewMediaUrl.appendChild(audioEl);
+                } else if (checkExtensionUrl(currentPost.mediaUrl, extensionVideo)) {
+                    videoEl.setAttribute('controls', '');
+                    videoEl.innerHTML = `<source src="${currentPost.mediaUrl}" type="video/mp4">`;
+                    videoEl.classList.add('mt-2');
+                    videoEl.style.width = '320px';
+                    videoEl.style.height = '240px';
+                    previewMediaUrl.appendChild(videoEl);
+                }
+            }
+            document.getElementById('form-edit').action = `/admin/edit-post/${currentPostId}`;
+        }
+    });
+
+    // modal delete
+    document.getElementById('modalDelete').addEventListener('show.bs.modal', function (event) {
+        const postId = event.relatedTarget.getAttribute('data-id');
+        const postTitle = event.relatedTarget.getAttribute('data-title');
+        document.getElementById('btn-delete').setAttribute('href', `/admin/delete-post/${postId}`);
+        document.getElementById('message-modal').innerHTML = `Voulez-vous supprimer <span class="text-primary fw-bold">${postTitle}</span> ?`;
+    });
+
+    showValid(formMessages.postType);
+    formControls.postType.addEventListener('input', e => {
+        validateField('postType', e.target.options.selectedIndex != 0, formMessages.postType, 'Veuiller Selectionner post type');
+    });
+
+    showValid(formMessages.title);
+    formControls.title.addEventListener('input', e => {
+        validateField('title', e.target.value.trim() !== '', formMessages.title, 'Veuiller inserer titre');
+    });
+
+    showValid(formMessages.summary);
+    formControls.summary.addEventListener('input', e => {
+        validateField('summary', e.target.value.trim() !== '', formMessages.summary, 'Veuiller inserer sommaire');
+    });
+
+    showValid(formMessages.content);
+    formControls.content.addEventListener('input', e => {
+        validateField('content', e.target.value.trim() !== '', formMessages.content, 'Veuiller inserer contenu');
+    });
+
+    function selectMedia(idMedia) {
+        formControls.media.value = idMedia;
+        validateField('media', formControls.media.value.trim() !== '', formMessages.media, 'Veuiller selectionner media');
+    }
+
+    function toggleSubmit() {
+        const allValid = Object.values(formValidations).every(Boolean);
+        btnSubmit.disabled = !allValid;
+    }
+
+    function validateField(field, isValid, messageElem, message) {
+        formValidations[field] = isValid;
+        if (isValid) showValid(messageElem);
+        else showError(messageElem, message);
+
+        toggleSubmit();
+    }
+
+    function showError(elem, msg) {
+        elem.innerHTML = `<i class="bi bi-exclamation-circle"></i> ${msg}`;
+        elem.style.color = 'var(--bs-danger)';
+    }
+
+    function showValid(elem) {
+        elem.innerHTML = `<i class="bi bi-check-circle"></i> Valide`;
+        elem.style.color = 'var(--bs-success)';
+    }
+
+    function checkExtensionUrl(url, extension) {
+        var isValid = false;
+        for (let ex of extension) {
+            if (url.toLowerCase().endsWith(ex)) {
+                isValid = true;
+                break;
+            }
+        }
+        return isValid;
+    }
+
+    function removeChildPreview() {
+        if (previewMediaUrl.contains(imgElUrl)) {
+            previewMediaUrl.removeChild(imgElUrl);
+        }
+
+        if (previewMediaUrl.contains(audioEl)) {
+            previewMediaUrl.removeChild(audioEl);
+        }
+
+        if (previewMediaUrl.contains(videoEl)) {
+            previewMediaUrl.removeChild(videoEl);
+        }
+
+        if (previewMediaVignette.contains(imgElVignette)) {
+            previewMediaVignette.removeChild(imgElVignette);
+        }
+
+    }
+
+    //----------------------------------fetch API---------------------------------
+    const api_basic_url = 'http://localhost:8080';
+
+    var currentPageImage = 0;
+    var currentPageAudio = 0;
+    var currentPageVideo = 0;
+    var totalPageImage = 1;
+    var totalPageAudio = 1;
+    var totalPageVideo = 1;
+
+    const paginationMediaImage = document.getElementById('pagination-media-image');
+    const paginationMediaAudio = document.getElementById('pagination-media-audio');
+    const paginationMediaVideo = document.getElementById('pagination-media-video');
+
+    //-------------------------------------Media image-------------------------------------
+    function loadPageImage(page) {
+        if (page < 0 || page >= totalPageImage) return;
+
+        fetch(`${api_basic_url}/admin/media-image-paginate?page=${page}&size=10`)
+            .then(res => res.json())
+            .then(data => {
+                const tbody = document.getElementById("mediaImageTable");
+                tbody.innerHTML = "";
+
+                data.content.forEach(media => {
+                    const row = `<tr>
+                    <td>${media.name}</td>
+                    <td>
+                        <img src='${media.url}' width='200'>
+                    </td>
+                    <td>
+                        <span class="btn btn-primary py-0" data-bs-toggle="modal" data-bs-target="#modalEdit"
+                            onclick="selectMedia(${media.id})">Selectionner
+                        </span>
+                    </td>
+                </tr>`;
+                    tbody.insertAdjacentHTML("beforeend", row);
+                });
+
+                currentPageImage = data.number;
+                totalPageImage = data.totalPages;
+
+                renderPaginationMediaImage();
+            });
+    }
+
+    function renderPaginationMediaImage() {
+        paginationMediaImage.innerHTML = "";
+
+        function addPageMediaImage(number, label = number + 1, active = false, disabled = false) {
+            const li = document.createElement("li");
+            li.className = `page-item ${active ? "active" : ""} ${disabled ? "disabled" : ""}`;
+            const a = document.createElement("a");
+            a.className = "page-link";
+            a.href = "#";
+            a.innerText = label;
+            a.addEventListener("click", (e) => {
+                e.preventDefault();
+                if (!disabled && currentPageImage !== number) loadPageImage(number);
+            });
+            li.appendChild(a);
+            paginationMediaImage.appendChild(li);
+        }
+
+        // Previous
+        addPageMediaImage(currentPageImage - 1, "précédent", false, currentPageImage === 0);
+
+        const range = getPageRange(currentPageImage, totalPageImage);
+
+        if (!range.includes(0)) {
+            addPageMediaImage(0);
+            if (range[0] > 1) {
+                const li = document.createElement("li");
+                li.className = "page-item disabled";
+                li.innerHTML = `<span class="page-link">...</span>`;
+                paginationMediaImage.appendChild(li);
+            }
+        }
+
+        range.forEach(i => addPageMediaImage(i, i + 1, i === currentPageImage));
+
+        if (!range.includes(totalPageImage - 1)) {
+            if (range[range.length - 1] < totalPageImage - 2) {
+                const li = document.createElement("li");
+                li.className = "page-item disabled";
+                li.innerHTML = `<span class="page-link">...</span>`;
+                paginationMediaImage.appendChild(li);
+            }
+            addPageMediaImage(totalPageImage - 1);
+        }
+
+        // Next
+        addPageMediaImage(currentPageImage + 1, "suivant", false, currentPageImage >= totalPageImage - 1);
+    }
+
+    document.addEventListener("DOMContentLoaded", () => loadPageImage(0));
+    //-------------------------------------Media audio-------------------------------------
+    function loadPageAudio(page) {
+        if (page < 0 || page >= totalPageAudio) return;
+
+        fetch(`${api_basic_url}/admin/media-audio-paginate?page=${page}&size=10`)
+            .then(res => res.json())
+            .then(data => {
+                const tbody = document.getElementById("mediaAudioTable");
+                tbody.innerHTML = "";
+
+                data.content.forEach(media => {
+                    const row = `<tr>
+                    <td>${media.name}</td>
+                    <td>
+                        <audio controls style="width:300px">
+                            <source src="${media.url}" type="audio/mpeg">
+                        </audio>
+                    </td>
+                    <td>
+                        <img src='${media.vignette}' width='200'>
+                    </td>
+                    <td>
+                        <span class="btn btn-primary py-0" data-bs-toggle="modal" data-bs-target="#modalEdit"
+                            onclick="selectMedia(${media.id})">Selectionner
+                        </span>
+                    </td>
+                </tr>`;
+                    tbody.insertAdjacentHTML("beforeend", row);
+                });
+
+                currentPageAudio = data.number;
+                totalPageAudio = data.totalPages;
+
+                renderPaginationAudio();
+            });
+    }
+
+    function renderPaginationAudio() {
+        paginationMediaAudio.innerHTML = "";
+
+        function addPageMediaAudio(number, label = number + 1, active = false, disabled = false) {
+            const li = document.createElement("li");
+            li.className = `page-item ${active ? "active" : ""} ${disabled ? "disabled" : ""}`;
+            const a = document.createElement("a");
+            a.className = "page-link";
+            a.href = "#";
+            a.innerText = label;
+            a.addEventListener("click", (e) => {
+                e.preventDefault();
+                if (!disabled && currentPageAudio !== number) loadPageAudio(number);
+            });
+            li.appendChild(a);
+            paginationMediaAudio.appendChild(li);
+        }
+
+        // Previous
+        addPageMediaAudio(currentPageAudio - 1, "précédent", false, currentPageAudio === 0);
+
+        const range = getPageRange(currentPageAudio, totalPageAudio);
+
+        if (!range.includes(0)) {
+            addPageMediaAudio(0);
+            if (range[0] > 1) {
+                const li = document.createElement("li");
+                li.className = "page-item disabled";
+                li.innerHTML = `<span class="page-link">...</span>`;
+                paginationMediaAudio.appendChild(li);
+            }
+        }
+
+        range.forEach(i => addPageMediaAudio(i, i + 1, i === currentPageAudio));
+
+        if (!range.includes(totalPageAudio - 1)) {
+            if (range[range.length - 1] < totalPageAudio - 2) {
+                const li = document.createElement("li");
+                li.className = "page-item disabled";
+                li.innerHTML = `<span class="page-link">...</span>`;
+                paginationMediaAudio.appendChild(li);
+            }
+            addPageMediaAudio(totalPageAudio - 1);
+        }
+
+        // Next
+        addPageMediaAudio(currentPageAudio + 1, "suivant", false, currentPageAudio >= totalPageAudio - 1);
+    }
+
+    document.addEventListener("DOMContentLoaded", () => loadPageAudio(0));
+    //-------------------------------------Media video-------------------------------------
+    function loadPageVideo(page) {
+        if (page < 0 || page >= totalPageVideo) return;
+
+        fetch(`${api_basic_url}/admin/media-video-paginate?page=${page}&size=10`)
+            .then(res => res.json())
+            .then(data => {
+                const tbody = document.getElementById("mediaVideoTable");
+                tbody.innerHTML = "";
+
+                data.content.forEach(media => {
+                    const row = `<tr>
+                    <td>${media.name}</td>
+                    <td>
+                        <video controls style="width:300px">
+                            <source src="${media.url}" type="video/mp4">
+                        </video>
+                    </td>
+                    <td>
+                        <img src='${media.vignette}' width='200'>
+                    </td>
+                    <td>
+                        <span class="btn btn-primary py-0" data-bs-toggle="modal" data-bs-target="#modalEdit"
+                            onclick="selectMedia(${media.id})">Selectionner
+                        </span>
+                    </td>
+                </tr>`;
+                    tbody.insertAdjacentHTML("beforeend", row);
+                });
+
+                currentPageVideo = data.number;
+                totalPageVideo = data.totalPages;
+
+                renderPaginationMediaVideo();
+            });
+    }
+
+    function renderPaginationMediaVideo() {
+        paginationMediaVideo.innerHTML = "";
+
+        function addPageMediaVideo(number, label = number + 1, active = false, disabled = false) {
+            const li = document.createElement("li");
+            li.className = `page-item ${active ? "active" : ""} ${disabled ? "disabled" : ""}`;
+            const a = document.createElement("a");
+            a.className = "page-link";
+            a.href = "#";
+            a.innerText = label;
+            a.addEventListener("click", (e) => {
+                e.preventDefault();
+                if (!disabled && currentPageVideo !== number) loadPageVideo(number);
+            });
+            li.appendChild(a);
+            paginationMediaVideo.appendChild(li);
+        }
+
+        // Previous
+        addPageMediaVideo(currentPageVideo - 1, "précédent", false, currentPageVideo === 0);
+
+        const range = getPageRange(currentPageVideo, totalPageVideo);
+
+        if (!range.includes(0)) {
+            addPageMediaVideo(0);
+            if (range[0] > 1) {
+                const li = document.createElement("li");
+                li.className = "page-item disabled";
+                li.innerHTML = `<span class="page-link">...</span>`;
+                paginationMediaVideo.appendChild(li);
+            }
+        }
+
+        range.forEach(i => addPageMediaVideo(i, i + 1, i === currentPageVideo));
+
+        if (!range.includes(totalPageVideo - 1)) {
+            if (range[range.length - 1] < totalPageVideo - 2) {
+                const li = document.createElement("li");
+                li.className = "page-item disabled";
+                li.innerHTML = `<span class="page-link">...</span>`;
+                paginationMediaVideo.appendChild(li);
+            }
+            addPageMediaVideo(totalPageVideo - 1);
+        }
+
+        // Next
+        addPageMediaVideo(currentPageVideo + 1, "suivant", false, currentPageVideo >= totalPageVideo - 1);
+    }
+
+    document.addEventListener("DOMContentLoaded", () => loadPageVideo(0));
+
+    //-------------------------------------------------------------------------------------
+    function getPageRange(current, total) {
+        const delta = 2;
+        const range = [];
+
+        const start = Math.max(1, current - delta);
+        const end = Math.min(total - 2, current + delta);
+
+        for (let i = start; i <= end; i++) {
+            range.push(i);
+        }
+
+        return range;
+    }
+
+
+</script>
+
+</html>

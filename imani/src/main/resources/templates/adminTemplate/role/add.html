@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" data-theme="theme-default" data-assets-path="@{/assets/}">
+
+<head>
+    <title>Post</title>
+    <th:block th:replace="~{fragmentsLibrary/head :: heads}"></th:block>
+    <link rel="stylesheet" th:href="@{/vendor/css/menu.css}" />
+</head>
+<style>
+    .form-label {
+        font-weight: 500;
+    }
+</style>
+
+<body>
+    <div id="navbar" class="navbar navbar-light bg-white shadow-sm">
+        <div class="container-fluid">
+            <!-- header -->
+            <th:block th:replace="~{/adminTemplate/fragments/header :: header}"></th:block>
+            <!-- header -->
+
+            <!-- menu offcanvas -->
+            <th:block th:replace="~{/adminTemplate/fragments/menu :: menu}"></th:block>
+            <!-- menu offcanvas -->
+        </div>
+    </div>
+
+    <!-- content -->
+    <div id="main-content">
+        <!-- success message -->
+        <div th:if="${succMsgCreate != null}" class="toast-container position-fixed bottom-0 end-0 p-3">
+            <div class="toast align-items-center text-bg-success border-0" role="alert"
+                th:classappend="${succMsgCreate} ? 'show' : ''" aria-live="assertive" aria-atomic="true">
+                <div class="d-flex">
+                    <div class="toast-body" th:text="${succMsgCreate}"></div>
+                    <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"
+                        aria-label="Close"></button>
+                </div>
+            </div>
+        </div>
+        <!-- success message -->
+        <div class="container-sm mx-auto">
+            <div class="card border-0 shadow">
+                <div class="card-header bg-primary text-light">
+                    <h3>Ajouter role</h3>
+                </div>
+                <div class="card-body">
+                    <form th:action="@{/admin/add-role}" method="post">
+                        <div class="mb-3">
+                            <label class="form-label">Nom role</label>
+                            <input class="form-control" type="text" name="name">
+                            <p></p>
+                        </div>
+                        <div class="text-end">
+                            <button id="submit" type="submit" class="btn btn-primary" disabled>Ajouter</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- content -->
+
+</body>
+<th:block th:replace="~{fragmentsLibrary/script :: scripts}"></th:block>
+<script th:src="@{/vendor/js/menu.js}"></script>
+
+<!-- success message js -->
+<script th:if="${succMsgCreate != null}">
+    document.addEventListener('DOMContentLoaded', function () {
+        var toastEl = document.querySelector('.toast');
+        if (toastEl) {
+            var toast = new bootstrap.Toast(toastEl);
+            toast.show();
+        }
+    });
+</script>
+<!-- success message js -->
+
+<script>
+    const name = document.querySelector('[name="name"]')
+    const messageName = name.nextSibling.nextSibling;
+    const btnSubmit = document.getElementById('submit');
+    name.addEventListener('input', e => {
+        e.target.value = e.target.value.toUpperCase();
+        if (e.target.value.trim() !== '') {
+            validMessage(messageName);
+            btnSubmit.removeAttribute('disabled')
+        } else {
+            errorMessage(messageName, 'Veuiller insérer le nom du rôle');
+            btnSubmit.setAttribute('disabled', '')
+        }
+    });
+
+    function errorMessage(messageHTMLElement, message) {
+        messageHTMLElement.innerHTML = `<i class="bi bi-exclamation-circle"></i> ${message}`;
+        messageHTMLElement.style.color = 'var(--bs-danger)';
+    }
+
+    function validMessage(messageHTMLElement) {
+        messageHTMLElement.innerHTML = '<i class="bi bi-check-circle"></i> valid', 'var(--bs-success)';
+        messageHTMLElement.style.color = 'var(--bs-success)';
+    }
+</script>
+
+</html>

@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" data-theme="theme-default" data-assets-path="@{/assets/}">
+
+<head>
+    <title>Theme</title>
+    <th:block th:replace="~{fragmentsLibrary/head :: heads}"></th:block>
+    <link rel="stylesheet" th:href="@{/vendor/css/menu.css}" />
+</head>
+
+<style>
+    .bi.bi-trash {
+        cursor: pointer;
+    }
+</style>
+
+<body>
+    <div id="navbar" class="navbar navbar-light bg-white shadow-sm">
+        <div class="container-fluid">
+            <!-- header -->
+            <th:block th:replace="~{/adminTemplate/fragments/header :: header}"></th:block>
+            <!-- header -->
+
+            <!-- menu offcanvas -->
+            <th:block th:replace="~{/adminTemplate/fragments/menu :: menu}"></th:block>
+            <!-- menu offcanvas -->
+        </div>
+    </div>
+
+    <!-- content -->
+    <div id="main-content">
+        <!-- success message -->
+        <div th:if="${succMsgDelete != null}" class="toast-container position-fixed bottom-0 end-0 p-3">
+            <div class="toast align-items-center text-bg-success border-0" role="alert"
+                th:classappend="${succMsgDelete} ? 'show' : ''" aria-live="assertive" aria-atomic="true">
+                <div class="d-flex">
+                    <div class="toast-body" th:text="${succMsgDelete}"></div>
+                    <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"
+                        aria-label="Close"></button>
+                </div>
+            </div>
+        </div>
+        <div id="fetch-toast" class="toast-container position-fixed bottom-0 end-0 p-3">
+            <div class="toast align-items-center text-bg-success border-0" role="alert" aria-live="assertive"
+                aria-atomic="true">
+                <div class="d-flex">
+                    <div class="toast-body"></div>
+                    <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"
+                        aria-label="Close"></button>
+                </div>
+            </div>
+        </div>
+        <!-- success message -->
+        <div class="card border-0 shadow">
+            <div class="card-header bg-primary text-light">
+                <h3>Liste theme</h3>
+            </div>
+            <div class="card-body bg-light">
+                <div th:if="${themes.size() == 0}" class="text-center">
+                    Thème est vide
+                </div>
+                <table th:if="${themes.size() > 0}" class="table">
+                    <thead class="table-light">
+                        <tr>
+                            <th scope="col">Name</th>
+                            <th scope="col">Logo</th>
+                            <th scope="col">Titre</th>
+                            <th scope="col">Description</th>
+                            <th scope="col">Active</th>
+                            <th scope="col">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="theme : ${themes}">
+                            <td th:text="${theme.name}"></td>
+                            <td>
+                                <img th:src="@{${theme.logo}}" width="45px" height="45px" alt="" />
+                            </td>
+                            <td th:text="${theme.title}"></td>
+                            <td th:text="${theme.description}"></td>
+                            <td>
+                                <input class="form-check-input" id="input-active" onchange="onActiveTheme(event)"
+                                    th:attr="data-id=${theme.id},data-name=${theme.name},checked=${theme.active}"
+                                    type="checkbox" name="acceuil" />
+                            </td>
+
+                            <td>
+                                <div class="d-flex gap-3 justify-content-center">
+                                    <a th:href="@{'/admin/theme-detail/' + ${theme.id}}"
+                                        class="bi bi-pencil text-primary"></a>
+                                    <span class="bi bi-trash text-danger"
+                                        th:attr="data-id=${theme.id},data-name=${theme.name}" data-bs-toggle="modal"
+                                        data-bs-target="#modalDelete"></span>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- modal delete -->
+    <div class="modal fade" id="modalDelete" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false"
+        role="dialog" aria-labelledby="modalTitleId" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-scrollable modal-dialog-centered modal-md" role="document">
+            <div class="modal-content">
+                <div class="modal-header bg-primary">
+                    <h5 class="modal-title text-light" id="modalTitleId">
+                        Modal title
+                    </h5>
+                </div>
+                <div class="modal-body">
+                    <p id="message-modal"></p>
+                    <div class="text-end">
+                        <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">
+                            Non
+                        </button>
+                        <!-- <a th:href="@{'/admin/delete-theme/'+3}" id="btn-delete" class="btn btn-primary">Oui</a> -->
+                        <a id="btn-delete" class="btn btn-primary btn-sm">Oui</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- modal delete -->
+
+    <!-- content -->
+</body>
+<th:block th:replace="~{fragmentsLibrary/script :: scripts}"></th:block>
+<script th:src="@{/vendor/js/menu.js}"></script>
+<!-- success message js -->
+<script th:if="${succMsgDelete != null}">
+    document.addEventListener("DOMContentLoaded", function () {
+        var toastEl = document.querySelector(".toast");
+        if (toastEl) {
+            var toast = new bootstrap.Toast(toastEl);
+            toast.show();
+        }
+    });
+</script>
+<!-- success message js -->
+<script>
+    const toastFetch = document.getElementById('fetch-toast');
+    const toastElFetch = toastFetch.querySelector('.toast');
+    const toastBodyFetch = toastElFetch.querySelector('.toast-body');
+
+    document
+        .getElementById("modalDelete")
+        .addEventListener("show.bs.modal", function (event) {
+            const themeId = event.relatedTarget.getAttribute("data-id");
+            const themeName = event.relatedTarget.getAttribute("data-name");
+            document
+                .getElementById("btn-delete")
+                .setAttribute("href", `/admin/delete-theme/${themeId}`);
+            document.getElementById(
+                "message-modal"
+            ).innerHTML = `Voulez-vous supprimer <span class="text-primary fw-bold">${themeName}</span> ?`;
+        });
+
+    async function onActiveTheme(event) {
+        const inputActive = document.querySelectorAll('#input-active');
+        const nameTheme = event.target.getAttribute("data-name");
+
+        const id = event.target.getAttribute("data-id");
+        const active = event.target.checked;
+
+        inputActive.forEach(i => {
+            if (i.getAttribute('data-id') != id)
+                i.checked = false;
+        })
+
+        const theme = { id, active };
+        try {
+            const response = await fetch(`http://localhost:8080/admin/active-theme/${id}`, {
+                method: "PUT",
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify(theme),
+            });
+            if (response.ok) {
+                if (active) toastBodyFetch.textContent = `${nameTheme} est activé`;
+                else toastBodyFetch.textContent = `${nameTheme} est désactivé`;
+
+                if (toastElFetch) {
+                    var toast = new bootstrap.Toast(toastElFetch);
+                    toast.show();
+                }
+            }
+        } catch (error) {
+            console.error("Error:", error);
+        }
+    }
+</script>
+
+</html>

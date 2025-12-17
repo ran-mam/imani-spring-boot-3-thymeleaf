@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" data-theme="theme-default" data-assets-path="@{/assets/}">
+
+<head>
+    <title>Post</title>
+    <th:block th:replace="~{fragmentsLibrary/head :: heads}"></th:block>
+    <link rel="stylesheet" th:href="@{/vendor/css/menu.css}" />
+</head>
+<style>
+    .form-label {
+        font-weight: 500;
+    }
+</style>
+
+<body>
+    <div id="navbar" class="navbar navbar-light bg-white shadow-sm">
+        <div class="container-fluid">
+            <!-- header -->
+            <th:block th:replace="~{/adminTemplate/fragments/header :: header}"></th:block>
+            <!-- header -->
+
+            <!-- menu offcanvas -->
+            <th:block th:replace="~{/adminTemplate/fragments/menu :: menu}"></th:block>
+            <!-- menu offcanvas -->
+        </div>
+    </div>
+    
+    <!-- content -->
+    <div id="main-content">
+        <!-- success message -->
+        <div th:if="${succMsgCreate != null}" class="toast-container position-fixed bottom-0 end-0 p-3">
+            <div class="toast align-items-center text-bg-success border-0" role="alert"
+                th:classappend="${succMsgCreate} ? 'show' : ''" aria-live="assertive" aria-atomic="true">
+                <div class="d-flex">
+                    <div class="toast-body" th:text="${succMsgCreate}"></div>
+                    <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"
+                        aria-label="Close"></button>
+                </div>
+            </div>
+        </div>
+        <!-- success message -->
+
+        <div class="card border-0 shadow">
+            <div class="card-header bg-primary text-white">
+                <h3>Ajoute post</h3>
+            </div>
+            <div class="card-body">
+                <form th:action="@{/admin/add-post}" th:object="${post}" method="post" enctype="multipart/form-data">
+                    <!-- user -->
+                    <input hidden type="text" th:value="${user.id}" name="userId">
+
+                    <!-- postType -->
+                    <div class="mb-3">
+                        <label class="form-label">Type</label>
+                        <select class="form-select" name="postTypeId">
+                            <option selected>--selectionner type--</option>
+                            <option th:each="postType : ${postTypes}" th:value="${postType.id}"
+                                th:text="${postType.name}">
+                            </option>
+                        </select>
+                        <p></p>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Titre</label>
+                        <input type="text" class="form-control" name="title">
+                        <p></p>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Sommaire</label>
+                        <textarea type="text" class="form-control" name="summary"></textarea>
+                        <p></p>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Contenu</label>
+                        <textarea type="text" class="form-control" name="content" rows="4"></textarea>
+                        <p></p>
+                    </div>
+
+                    <!-- media -->
+                    <div class="mb-3">
+                        <label class="form-label">Media</label><br>
+                        <button type="button" class="btn btn-outline-success bi bi-plus fs-3 py-0"
+                            data-bs-toggle="modal" data-bs-target="#modalMedia"></button>
+                        <input hidden type="text" name="mediaId">
+                        <p class="mt-1"></p>
+                    </div>
+                    <!-- Modal media -->
+                    <div class="modal fade" id="modalMedia" tabindex="-1" data-bs-backdrop="static"
+                        data-bs-keyboard="false" role="dialog" aria-labelledby="modalTitleId" aria-hidden="true">
+                        <div class="modal-dialog modal-dialog-scrollable modal-dialog-centered modal-xl"
+                            role="document">
+                            <div class="modal-content bg-light">
+                                <div class="modal-header bg-primary text-white">
+                                    <h5 class="modal-title">
+                                        Media
+                                    </h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal"
+                                        aria-label="Close"></button>
+                                </div>
+                                <div class="modal-body bg-light p-0">
+                                    <div class="nav-align-top tab-pill mb-4">
+                                        <ul class="nav nav-tabs" role="tablist">
+                                            <li class="nav-item">
+                                                <button id="nav-image" type="button"
+                                                    class="nav-link text-secondary active" role="tab"
+                                                    data-bs-toggle="tab" data-bs-target="#navs-images"
+                                                    aria-controls="navs-images" aria-selected="true">
+                                                    Images
+                                                </button>
+                                            </li>
+                                            <li class="nav-item">
+                                                <button id="nav-audio" type="button" class="nav-link text-secondary"
+                                                    role="tab" data-bs-toggle="tab" data-bs-target="#navs-audios"
+                                                    aria-controls="navs-audios" aria-selected="false">
+                                                    Audios
+                                                </button>
+                                            </li>
+                                            <li class="nav-item">
+                                                <button id="nav-video" type="button" class="nav-link text-secondary"
+                                                    role="tab" data-bs-toggle="tab" data-bs-target="#navs-videos"
+                                                    aria-controls="navs-videos" aria-selected="false">
+                                                    Videos
+                                                </button>
+                                            </li>
+                                        </ul>
+                                        <div class="tab-content">
+                                            <!-- image -->
+                                            <div class="tab-pane fade active show" id="navs-images" role="tabpanel">
+                                                <table class="table">
+                                                    <thead class="table-light">
+                                                        <tr>
+                                                            <th scope="col">Nom media</th>
+                                                            <th scope="col">Image</th>
+                                                            <th scope="col">Action</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        <tr th:each="media : ${mediaImages.content}">
+                                                            <td th:text="${media.name}"></td>
+                                                            <td>
+                                                                <img th:src="${media.url}" width="50px">
+                                                            </td>
+                                                            <td>
+                                                                <div class="d-flex justify-content-center">
+                                                                    <span class="btn btn-primary py-0"
+                                                                        data-bs-dismiss="modal"
+                                                                        onclick="selectMedia(event)">Selectionner
+                                                                        <div hidden>[[${media.id}]]</div>
+                                                                    </span>
+                                                                </div>
+                                                            </td>
+                                                        </tr>
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                            <!-- audio -->
+                                            <div class="tab-pane fade" id="navs-audios" role="tabpanel">
+                                                <table class="table">
+                                                    <thead class="table-light">
+                                                        <tr>
+                                                            <th scope="col">Nom media</th>
+                                                            <th scope="col">Audio</th>
+                                                            <th scope="col">Vignette</th>
+                                                            <th scope="col">Action</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        <tr th:each="media : ${mediaAudios.content}">
+                                                            <td th:text="${media.name}"></td>
+                                                            <td>
+                                                                <audio controls>
+                                                                    <source th:src="${media.url}" type="audio/mp3"
+                                                                        style="width: 50%; height:50%">
+                                                                </audio>
+                                                            </td>
+                                                            <td>
+                                                                <img th:src="${media.vignette}" width="50px">
+                                                            </td>
+                                                            <td>
+                                                                <div class="d-flex justify-content-center">
+                                                                    <span class="btn btn-primary py-0"
+                                                                        data-bs-dismiss="modal"
+                                                                        onclick="selectMedia(event)">Selectionner
+                                                                        <div hidden>[[${media.id}]]</div>
+                                                                    </span>
+                                                                </div>
+                                                            </td>
+                                                        </tr>
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                            <!-- video -->
+                                            <div class="tab-pane fade" id="navs-videos" role="tabpanel">
+                                                <table class="table">
+                                                    <thead class="table-light">
+                                                        <tr>
+                                                            <th scope="col">Nom media</th>
+                                                            <th scope="col">Video</th>
+                                                            <th scope="col">Image</th>
+                                                            <th scope="col">Action</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        <tr th:each="media : ${mediaVideos.content}">
+                                                            <td th:text="${media.name}"></td>
+                                                            <td>
+                                                                <video width="220" height="140" controls>
+                                                                    <source th:src="${media.url}" type="video/mp4">
+                                                                </video>
+                                                            </td>
+                                                            <td>
+                                                                <img th:src="${media.vignette}" width="50px">
+                                                            </td>
+                                                            <td>
+                                                                <div class="d-flex justify-content-center">
+                                                                    <span class="btn btn-primary py-0"
+                                                                        data-bs-dismiss="modal"
+                                                                        onclick="selectMedia(event)">Selectionner
+                                                                        <div hidden>[[${media.id}]]</div>
+                                                                    </span>
+                                                                </div>
+                                                            </td>
+                                                        </tr>
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                            
+                                            <!-- pagination mediaImage -->
+                                            <div id="paginate-media-image" th:if="${totalPagesMediaImage > 1}"
+                                                class="d-flex justify-content-center mt-4">
+                                                image
+                                                <nav>
+                                                    <ul class="pagination">
+                                                        <li class="page-item"
+                                                            th:classappend="${mediaImages.first} ? 'disabled'">
+                                                            <a class="page-link"
+                                                                th:href="@{/admin/media(page=${currentPageMediaImage - 1})}">précédent</a>
+                                                        </li>
+
+                                                        <li class="page-item"
+                                                            th:each="pageNum : ${pageNumbersMediaImage}"
+                                                            th:classappend="${pageNum == currentPageMediaImage} ? 'active'">
+
+                                                            <span th:if="${pageNum == -1 || pageNum == -2}">...</span>
+
+                                                            <a class="page-link"
+                                                                th:if="${pageNum != -1 && pageNum != -2}"
+                                                                th:href="@{/admin/media(page=${pageNum})}"
+                                                                th:text="${pageNum + 1}">1</a>
+                                                        </li>
+
+                                                        <li class="page-item"
+                                                            th:classappend="${mediaImages.last} ? 'disabled'">
+                                                            <a class="page-link"
+                                                                th:href="@{/admin/media(page=${currentPageMediaImage + 1})}">suivant</a>
+                                                        </li>
+                                                    </ul>
+                                                </nav>
+                                            </div>
+                                            <!-- pagination mediaImage -->
+
+                                            <!-- pagination mediaAudio -->
+                                            <div id="paginate-media-audio" th:if="${totalPagesMediaAudio > 1}"
+                                                class="d-flex justify-content-center mt-4 d-none">
+                                                audio
+                                                <nav>
+                                                    <ul class="pagination">
+                                                        <li class="page-item"
+                                                            th:classappend="${mediaAudios.first} ? 'disabled'">
+                                                            <a class="page-link"
+                                                                th:href="@{/admin/media(page=${currentPageMediaAudio - 1})}">précédent</a>
+                                                        </li>
+
+                                                        <li class="page-item"
+                                                            th:each="pageNum : ${pageNumbersMediaAudio}"
+                                                            th:classappend="${pageNum == currentPageMediaAudio} ? 'active'">
+
+                                                            <span th:if="${pageNum == -1 || pageNum == -2}">...</span>
+
+                                                            <a class="page-link"
+                                                                th:if="${pageNum != -1 && pageNum != -2}"
+                                                                th:href="@{/admin/media(page=${pageNum})}"
+                                                                th:text="${pageNum + 1}">1</a>
+                                                        </li>
+
+                                                        <li class="page-item"
+                                                            th:classappend="${mediaAudios.last} ? 'disabled'">
+                                                            <a class="page-link"
+                                                                th:href="@{/admin/media(page=${currentPageMediaAudio + 1})}">suivant</a>
+                                                        </li>
+                                                    </ul>
+                                                </nav>
+                                            </div>
+                                            <!-- pagination mediaAudio -->
+
+                                            <!-- pagination mediaVideo -->
+                                            <div id="paginate-media-video" th:if="${totalPagesMediaVideo > 1}"
+                                                class="d-flex justify-content-center mt-4 d-none">
+                                                video
+                                                <nav>
+                                                    <ul class="pagination">
+                                                        <li class="page-item"
+                                                            th:classappend="${mediaVideos.first} ? 'disabled'">
+                                                            <a class="page-link"
+                                                                th:href="@{/admin/media(page=${currentPageMediaVideo - 1})}">précédent</a>
+                                                        </li>
+
+                                                        <li class="page-item"
+                                                            th:each="pageNum : ${pageNumbersMediaVideo}"
+                                                            th:classappend="${pageNum == currentPageMediaVideo} ? 'active'">
+
+                                                            <span th:if="${pageNum == -1 || pageNum == -2}">...</span>
+
+                                                            <a class="page-link"
+                                                                th:if="${pageNum != -1 && pageNum != -2}"
+                                                                th:href="@{/admin/media(page=${pageNum})}"
+                                                                th:text="${pageNum + 1}">1</a>
+                                                        </li>
+
+                                                        <li class="page-item"
+                                                            th:classappend="${mediaVideos.last} ? 'disabled'">
+                                                            <a class="page-link"
+                                                                th:href="@{/admin/media(page=${currentPageMediaVideo + 1})}">suivant</a>
+                                                        </li>
+                                                    </ul>
+                                                </nav>
+                                            </div>
+                                            <!-- pagination mediaVideo -->
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="d-flex justify-content-end">
+                        <button type="submit" id="submit-add" class="btn btn-primary p-2 w-25" disabled>Enregistrer</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <!-- content -->
+
+</body>
+<th:block th:replace="~{fragmentsLibrary/script :: scripts}"></th:block>
+<script th:src="@{/vendor/js/menu.js}"></script>
+
+<!-- success message js -->
+<script th:if="${succMsgCreate != null}">
+    document.addEventListener('DOMContentLoaded', function () {
+        var toastEl = document.querySelector('.toast');
+        if (toastEl) {
+            var toast = new bootstrap.Toast(toastEl);
+            toast.show();
+        }
+    });
+</script>
+<!-- success message js -->
+ 
+<script th:inline="javascript">
+    var totalPageImage = /*[[${totalPagesMediaImage}]]*/ null;
+    var totalPageAudio = /*[[${totalPagesMediaAudio}]]*/ null;
+    var totalPageVideo = /*[[${totalPagesMediaVideo}]]*/ null;
+
+    const paginateMediaImage = document.getElementById('paginate-media-image');
+    const paginateMediaAudio = document.getElementById('paginate-media-audio');
+    const paginateMediaVideo = document.getElementById('paginate-media-video');
+
+
+    document.getElementById('nav-image').addEventListener('click', function () {
+        if (totalPageImage > 1) {
+            paginateMediaImage.classList.remove('d-none');
+            paginateMediaAudio.classList.add('d-none');
+            paginateMediaVideo.classList.add('d-none');
+        }
+    })
+
+    document.getElementById('nav-audio').addEventListener('click', function () {
+        if (totalPageAudio > 1) {
+            paginateMediaImage.classList.add('d-none');
+            paginateMediaAudio.classList.remove('d-none');
+            paginateMediaVideo.classList.add('d-none');
+        }
+    })
+
+    document.getElementById('nav-video').addEventListener('click', function () {
+        if (totalPageVideo > 1) {
+            paginateMediaImage.classList.add('d-none');
+            paginateMediaAudio.classList.add('d-none');
+            paginateMediaVideo.classList.remove('d-none');
+        }
+    })
+</script>
+
+<script>
+    const formControls = {
+        postType: document.querySelector('[name="postTypeId"]'),
+        title: document.querySelector('[name="title"]'),
+        summary: document.querySelector('[name="summary"]'),
+        content: document.querySelector('[name="content"]'),
+        media: document.querySelector('[name="mediaId"]')
+    };
+
+    const formMessages = {
+        postType: formControls.postType.nextElementSibling,
+        title: formControls.title.nextElementSibling,
+        summary: formControls.summary.nextElementSibling,
+        content: formControls.content.nextElementSibling,
+        media: formControls.media.nextElementSibling
+    }
+
+    const formValidations = {
+        postType: false,
+        title: false,
+        summary: false,
+        content: false,
+        media: false
+    };
+
+    const btnSubmit = document.getElementById('submit-add');
+
+    formControls.postType.addEventListener('input', e => {
+        validateField('postType', e.target.options.selectedIndex != 0, formMessages.postType, 'Veuiller Selectionner post type');
+    });
+
+    formControls.title.addEventListener('input', e => {
+        validateField('title', e.target.value.trim() !== '', formMessages.title, 'Veuiller inserer titre');
+    });
+
+    formControls.summary.addEventListener('input', e => {
+        validateField('summary', e.target.value.trim() !== '', formMessages.summary, 'Veuiller inserer sommaire');
+    });
+
+    formControls.content.addEventListener('input', e => {
+        validateField('content', e.target.value.trim() !== '', formMessages.content, 'Veuiller inserer contenu');
+    });
+
+    function selectMedia(e) {
+        formControls.media.value = e.target.childNodes[1].textContent;
+        validateField('media', formControls.media.value.trim() !== '', formMessages.media, 'Veuiller selectionner media');
+    }
+
+    function toggleSubmit() {
+        const allValid = Object.values(formValidations).every(Boolean);
+        btnSubmit.disabled = !allValid;
+    }
+
+    function validateField(field, isValid, messageElem, message) {
+        formValidations[field] = isValid;
+        if (isValid) showValid(messageElem);
+        else showError(messageElem, message);
+        
+        toggleSubmit();
+    }
+
+    function showError(elem, msg) {
+        elem.innerHTML = `<i class="bi bi-exclamation-circle"></i> ${msg}`;
+        elem.style.color = 'var(--bs-danger)';
+    }
+
+    function showValid(elem) {
+        elem.innerHTML = `<i class="bi bi-check-circle"></i> Valide`;
+        elem.style.color = 'var(--bs-success)';
+    }
+</script>
+
+</html>

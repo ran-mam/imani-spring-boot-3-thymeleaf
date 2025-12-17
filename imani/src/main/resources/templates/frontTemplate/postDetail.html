@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <title>Home</title>
+    <th:block th:replace="~{fragmentsLibrary/head :: heads}"></th:block>
+    <link rel="stylesheet" th:href="@{/vendor/css/menu-acceuil.css}">
+</head>
+<style>
+    #like {
+        position: relative;
+        overflow: hidden;
+        transform: translateZ(0);
+        cursor: pointer;
+        border-radius: 50%;
+    }
+
+</style>
+
+<body>
+    <!-- header -->
+    <th:block th:replace="~{/fragments/header :: header}"></th:block>
+    <!-- header -->
+
+    <div class="container mt-4">
+        <h3 th:text="${post.title}" class="text-center"></h3>
+        <p class="text-secondary fst-italic">Crée à [[${post.createdDate}]] par [[${post.user.pseudo}]]</p>
+        <div class="fs-5 fw-bolder text-primary">Sommaire</div>
+        <p th:text="${post.summary}"></p>
+        <div class="my-5">
+
+            <div class="d-grid" th:if="${post.media.mediaType.name() == 'AUDIO'}">
+                <img th:src="@{${post.media.vignette}}" class="card-image mx-auto" width="60%">
+                <audio controls class="mt-4 mx-auto">
+                    <source th:src="@{${post.media.url}}" type="audio/mpeg">
+                </audio>
+            </div>
+            
+            <div class="d-grid" th:if="${post.media.mediaType.name() == 'VIDEO'}">
+                <img th:src="@{${post.media.vignette}}" class="card-image mx-auto" width="60%">
+                <video width="320" height="240" controls class="mt-4 mx-auto">
+                    <source th:src="@{${post.media.url}}" type="video/mp4">
+                    Your browser does not support the video tag.
+                </video>
+            </div>
+
+            <div class="text-center" th:if="${post.media.mediaType.name() == 'IMAGE'}">
+                <img th:src="@{${post.media.url}}" class="card-image" width="60%">
+            </div>
+
+            <div class="d-flex align-items-center mt-3 gap-1">
+                <i class="bi bi-hand-thumbs-up fs-4 ms-4" id="like"></i>
+                <span class="fs-5">45</span>
+            </div>
+        </div>
+        <div class="fs-5 fw-bolder text-primary">Contenu</div>
+        <p th:text="${post.content}"></p>
+    </div>
+</body>
+<th:block th:replace="~{fragmentsLibrary/script :: scripts}"></th:block>
+<script>
+    document.getElementById('like').addEventListener('mouseenter', e => {
+        e.target.classList.remove('bi-hand-thumbs-up');
+        e.target.classList.add('bi-hand-thumbs-up-fill');
+    })
+
+    document.getElementById('like').addEventListener('mouseleave', e => {
+        e.target.classList.add('bi-hand-thumbs-up');
+        e.target.classList.remove('bi-hand-thumbs-up-fill');
+    })
+</script>
+
+</html>

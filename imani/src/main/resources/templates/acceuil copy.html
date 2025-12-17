@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="https://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
+
+<head>
+    <title>Home</title>
+    <th:block th:replace="~{fragmentsLibrary/head :: heads}"></th:block>
+    <link rel="stylesheet" th:href="@{/vendor/css/menu-acceuil.css}">
+</head>
+
+<style>
+    .logo-menu {
+        width: 5rem;
+    }
+
+    .card {
+        transition: .4s ease-out;
+        cursor: pointer;
+        border-radius: .25rem;
+    }
+
+    .card:hover {
+        transform: translateY(-.5rem);
+    }
+
+    .container-main {
+        color: white;
+    }
+
+    .cont-card-image {
+        overflow: hidden;
+        height: 200px;
+
+    }
+
+    .card-image {
+        width: 100%;
+        height: auto;
+        image-resolution: initial;
+    }
+
+    .pagination {
+        
+    }
+
+    .pagination .page-link{
+        background-color: var(--bs-dark);
+        color: #fff;
+    }
+
+
+</style>
+
+<body>
+    <!-- header -->
+    <th:block th:replace="~{/fragments/header :: header}"></th:block>
+    <!-- header -->
+
+    <!-- aside -->
+    <div class="container-main">
+        <div class="p-3" style="background: #510000;">
+            <h3 class="text-center py-4">Annonces importantes</h3>
+            <p>
+                Restez informés et connectés avec notre section d'annonces importantes. Soyez au courant des dernières
+                nouvelles, événements et mises à jour essentielles pour notre communauté religieuse. Que ce soit pour
+                les prochains événements, les changements dans les horaires de service, les initiatives caritatives ou
+                les occasions de bénévolat, nos annonces importantes vous tiendront informés des développements clés au
+                sein de notre communauté. Ne manquez aucune information cruciale et restez engagés dans notre voyage
+                spirituel ensemble
+            </p>
+            <div class="row row-cols-1 row-cols-lg-3 row-cols-md-2 row-cols-xl-4 row-cols-xxl-5 g-4">
+                <div class="col">
+                    <div class="card overflow-hidden shadow">
+                        <div class="cont-card-image">
+                            <img th:src="@{/img/vignette/la_foi.png}" class="card-image" alt="...">
+                        </div>
+                        <div class="card-body">
+                            <h5 class="card-title">Card title</h5>
+                            <p class="card-text">This is a longer card with supporting text below as a natural lead-in
+                                to additional
+                                content. This content is a little bit longer.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col">
+                    <div class="card overflow-hidden shadow">
+                        <div class="cont-card-image">
+                            <img th:src="@{/img/vignette/la_foi.png}" class="card-image" alt="...">
+                        </div>
+                        <div class="card-body">
+                            <h5 class="card-title">Card title</h5>
+                            <p class="card-text">This is a longer card with supporting text below as a natural lead-in
+                                to additional
+                                content. This content is a little bit longer.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col">
+                    <div class="card overflow-hidden shadow">
+                        <div class="cont-card-image">
+                            <img th:src="@{/img/vignette/notre_pere.jpg}" class="card-image" alt="...">
+                        </div>
+                        <div class="card-body">
+                            <h5 class="card-title">Card title</h5>
+                            <p class="card-text">This is a longer card with supporting text below as a natural lead-in
+                                to additional
+                                content. This content is a little bit longer.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col">
+                    <div class="card overflow-hidden shadow">
+                        <div class="cont-card-image">
+                            <img th:src="@{/img/vignette/la_confiance_interieur.jpg}" class="card-image" alt="...">
+                        </div>
+                        <div class="card-body">
+                            <h5 class="card-title">Card title</h5>
+                            <p class="card-text">This is a longer card with supporting text below as a natural lead-in
+                                to additional
+                                content. This content is a little bit longer.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col">
+                    <div class="card overflow-hidden shadow">
+                        <div class="cont-card-image">
+                            <img th:src="@{/img/vignette/la_confiance_interieur.jpg}" class="card-image" alt="...">
+                        </div>
+                        <div class="card-body">
+                            <h5 class="card-title">Card title</h5>
+                            <p class="card-text">This is a longer card with supporting text below as a natural lead-in
+                                to additional
+                                content. This content is a little bit longer.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col">
+                    <div class="card overflow-hidden shadow">
+                        <div class="cont-card-image">
+                            <img th:src="@{/img/vignette/la_foi.png}" class="card-image" alt="...">
+                        </div>
+                        <div class="card-body">
+                            <h5 class="card-title">Card title</h5>
+                            <p class="card-text">This is a longer card with supporting text below as a natural lead-in
+                                to additional
+                                content. This content is a little bit longer.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="py-2 text-center mt-3">Voir plus...</div>
+        </div>
+
+        <div class="p-3" style="background: #040051;">
+            <h3 class="text-center py-4">Evenement à venir</h3>
+            <p>
+                Découvrez les moments exceptionnels qui vous attendent dans notre communauté religieuse avec nos
+                'Événements à Venir'. Plongez-vous dans des expériences spirituelles enrichissantes, des ateliers
+                inspirants, des conférences éducatives et des célébrations communautaires vibrantes. Restez à l'affût
+                des opportunités de croissance personnelle, de connexion sociale et de service altruiste. Que ce soit un
+                atelier de méditation, un séminaire éducatif ou un événement caritatif, nos 'Événements à Venir' sont
+                conçus pour enrichir votre esprit, nourrir votre âme et renforcer les liens au sein de notre communauté.
+                Rejoignez-nous et participez à ces moments uniques d'inspiration et de camaraderie spirituelle
+            </p>
+
+            <div class="row row-cols-1 row-cols-lg-3 row-cols-md-2 row-cols-xl-4 row-cols-xxl-5 g-4">
+                <div class="col">
+                    <div class="card overflow-hidden shadow">
+                        <div class="cont-card-image">
+                            <img th:src="@{/img/vignette/la_confiance_interieur.jpg}" class="card-image" alt="...">
+                        </div>
+                        <div class="card-body">
+                            <h5 class="card-title">Card title</h5>
+                            <p class="card-text">This is a longer card with supporting text below as a natural lead-in
+                                to additional
+                                content. This content is a little bit longer.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col">
+                    <div class="card overflow-hidden shadow">
+                        <div class="cont-card-image">
+                            <img th:src="@{/img/vignette/la_foi.png}" class="card-image" alt="...">
+                        </div>
+                        <div class="card-body">
+                            <h5 class="card-title">Card title</h5>
+                            <p class="card-text">This is a longer card with supporting text below as a natural lead-in
+                                to additional
+                                content. This content is a little bit longer.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col">
+                    <div class="card overflow-hidden shadow">
+                        <div class="cont-card-image">
+                            <img th:src="@{/img/vignette/la_foi.png}" class="card-image" alt="...">
+                        </div>
+                        <div class="card-body">
+                            <h5 class="card-title">Card title</h5>
+                            <p class="card-text">This is a longer card with supporting text below as a natural lead-in
+                                to additional
+                                content. This content is a little bit longer.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col">
+                    <div class="card overflow-hidden shadow">
+                        <div class="cont-card-image">
+                            <img th:src="@{/img/vignette/notre_pere.jpg}" class="card-image" alt="...">
+                        </div>
+                        <div class="card-body">
+                            <h5 class="card-title">Card title</h5>
+                            <p class="card-text">This is a longer card with supporting text below as a natural lead-in
+                                to additional
+                                content. This content is a little bit longer.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col">
+                    <div class="card overflow-hidden shadow">
+                        <div class="cont-card-image">
+                            <img th:src="@{/img/vignette/la_confiance_interieur.jpg}" class="card-image" alt="...">
+                        </div>
+                        <div class="card-body">
+                            <h5 class="card-title">Card title</h5>
+                            <p class="card-text">This is a longer card with supporting text below as a natural lead-in
+                                to additional
+                                content. This content is a little bit longer.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col">
+                    <div class="card overflow-hidden shadow">
+                        <div class="cont-card-image">
+                            <img th:src="@{/img/vignette/la_foi.png}" class="card-image" alt="...">
+                        </div>
+                        <div class="card-body">
+                            <h5 class="card-title">Card title</h5>
+                            <p class="card-text">This is a longer card with supporting text below as a natural lead-in
+                                to additional
+                                content. This content is a little bit longer.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="py-2 text-center mt-3">Voir plus...</div>
+        </div>
+        <!-- aside -->
+
+        <!-- pagination -->
+        <div class="d-flex justify-content-center my-3">
+            <ul class="pagination">
+                <li class="page-item"><a class="page-link" href="#">Previous</a></li>
+                <li class="page-item"><a class="page-link" href="#">1</a></li>
+                <li class="page-item"><a class="page-link" href="#">2</a></li>
+                <li class="page-item"><a class="page-link" href="#">3</a></li>
+                <li class="page-item"><a class="page-link" href="#">Next</a></li>
+            </ul>
+        </div>
+        <!-- pagination -->
+
+        <!-- footer -->
+        <th:block th:replace="~{/fragments/footer :: footer}"></th:block>
+        <!-- footer -->
+</body>
+<th:block th:replace="~{fragmentsLibrary/script :: scripts}"></th:block>
+<script th:src="@{/vendor/js/menu-acceuil.js}"></script>
+</html>

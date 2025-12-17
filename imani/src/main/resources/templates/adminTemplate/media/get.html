@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" data-theme="theme-default" data-assets-path="@{/assets/}">
+
+<head>
+    <title>Post</title>
+    <th:block th:replace="~{fragmentsLibrary/head :: heads}"></th:block>
+    <link rel="stylesheet" th:href="@{/vendor/css/menu.css}" />
+</head>
+
+<body>
+    <div id="navbar" class="navbar navbar-light bg-white shadow-sm">
+        <div class="container-fluid">
+            <!-- header -->
+            <th:block th:replace="~{/adminTemplate/fragments/header :: header}"></th:block>
+            <!-- header -->
+
+            <!-- menu offcanvas -->
+            <th:block th:replace="~{/adminTemplate/fragments/menu :: menu}"></th:block>
+            <!-- menu offcanvas -->
+        </div>
+    </div>
+
+    <!-- content -->
+    <div id="main-content">
+        <!-- success message -->
+        <div th:if="${succMsgDelete != null}" class="toast-container position-fixed bottom-0 end-0 p-3">
+            <div class="toast align-items-center text-bg-success border-0" role="alert"
+                th:classappend="${succMsgDelete} ? 'show' : ''" aria-live="assertive" aria-atomic="true">
+                <div class="d-flex">
+                    <div class="toast-body" th:text="${succMsgDelete}"></div>
+                    <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"
+                        aria-label="Close"></button>
+                </div>
+            </div>
+        </div>
+        <div th:if="${succMsgUpdate != null}" class="toast-container position-fixed bottom-0 end-0 p-3">
+            <div class="toast align-items-center text-bg-success border-0" role="alert"
+                th:classappend="${succMsgUpdate} ? 'show' : ''" aria-live="assertive" aria-atomic="true">
+                <div class="d-flex">
+                    <div class="toast-body" th:text="${succMsgUpdate}"></div>
+                    <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"
+                        aria-label="Close"></button>
+                </div>
+            </div>
+        </div>
+        <!-- success message -->
+        <div class="card border-0 shadow">
+            <div class="card-header bg-primary d-flex">
+                <h3 class="text-white">Liste media</h3>
+                <!-- total elememts -->
+                <h3 class="ms-auto bg-light px-2 rounded-3" id="total-image" th:text="${mediaImages.totalElements}">
+                </h3>
+                <h3 class="ms-auto bg-light px-2 rounded-3 d-none" id="total-audio"
+                    th:text="${mediaAudios.totalElements}"></h3>
+                <h3 class="ms-auto bg-light px-2 rounded-3 d-none" id="total-video"
+                    th:text="${mediaVideos.totalElements}"></h3>
+                <!-- total elememts -->
+
+            </div>
+            <div class="card-body bg-light">
+                <div class="nav-align-top shadow-none tab-pill mb-4">
+                    <ul class="nav nav-tabs" role="tablist">
+                        <li class="nav-item">
+                            <button id="nav-image" type="button" class="nav-link text-secondary fw-semibold active"
+                                role="tab" data-bs-toggle="tab" data-bs-target="#navs-images"
+                                aria-controls="navs-images" aria-selected="true">
+                                Images
+                            </button>
+                        </li>
+                        <li class="nav-item">
+                            <button id="nav-audio" type="button" class="nav-link text-secondary fw-semibold" role="tab"
+                                data-bs-toggle="tab" data-bs-target="#navs-audios" aria-controls="navs-audios"
+                                aria-selected="false">
+                                Audios
+                            </button>
+                        </li>
+                        <li class="nav-item">
+                            <button id="nav-video" type="button" class="nav-link text-secondary fw-semibold" role="tab"
+                                data-bs-toggle="tab" data-bs-target="#navs-videos" aria-controls="navs-videos"
+                                aria-selected="false">
+                                Videos
+                            </button>
+                        </li>
+                    </ul>
+                    <div class="tab-content">
+                        <!-- image -->
+                        <div class="tab-pane fade active show" id="navs-images" role="tabpanel">
+                            <div th:if="${mediaImages.isEmpty()}" class="text-center mt-4">Média image est vide</div>
+                            <!-- <table th:if="${!mediaImages.isEmpty()}" class="table" id="mediaImageTable"> -->
+                            <table th:if="${!mediaImages.isEmpty()}" class="table">
+                                <thead>
+                                    <tr>
+                                        <th scope="col">Titre</th>
+                                        <th scope="col">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="mediaImageTable"></tbody>
+                            </table>
+
+                            <!-- pagination media image -->
+                            <nav>
+                                <ul class="pagination d-flex justify-content-center my-3" id="pagination-media-image">
+                                </ul>
+                            </nav>
+                            <!-- pagination mediaImage -->
+                        </div>
+                        <!-- image -->
+
+                        <!-- audio -->
+                        <div class="tab-pane fade" id="navs-audios" role="tabpanel">
+                            <div th:if="${mediaAudios.isEmpty()}" class="text-center mt-4">Média audio est vide</div>
+                            <table th:if="${!mediaAudios.isEmpty()}" class="table">
+                                <thead>
+                                    <tr>
+                                        <th scope="col">Titre</th>
+                                        <th scope="col">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="mediaAudioTable"></tbody>
+                            </table>
+                            <!-- pagination mediaAudio -->
+                            <nav>
+                                <ul class="pagination d-flex justify-content-center my-3" id="pagination-media-audio">
+                                </ul>
+                            </nav>
+                            <!-- pagination mediaAudio -->
+                        </div>
+                        <!-- audio -->
+
+                        <!-- video -->
+                        <div class="tab-pane fade" id="navs-videos" role="tabpanel">
+                            <div th:if="${mediaVideos.isEmpty()}" class="text-center mt-4">Média vidéo est vide</div>
+                            <table th:if="${!mediaVideos.isEmpty()}" class="table">
+                                <thead>
+                                    <tr>
+                                        <th scope="col">Titre</th>
+                                        <th scope="col">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="mediaVideoTable"></tbody>
+                            </table>
+                            <!-- pagination mediaVideo -->
+                            <nav>
+                                <ul class="pagination d-flex justify-content-center my-3" id="pagination-media-video">
+                                </ul>
+                            </nav>
+                            <!-- pagination mediaVideo -->
+                        </div>
+                        <!-- video -->
+
+                        <!-- modal delete -->
+                        <div class="modal fade" id="modalDelete" tabindex="-1" role="dialog"
+                            aria-labelledby="modalTitleDelete" aria-hidden="true">
+                            <div class="modal-dialog modal-dialog-scrollable modal-dialog-centered modal-md"
+                                role="document">
+                                <div class="modal-content">
+                                    <div class="modal-header bg-primary">
+                                        <h5 class="modal-title text-light" id="modalTitleDelete">
+                                            Supprimer media
+                                        </h5>
+                                    </div>
+                                    <div class="modal-body">
+                                        <p id="message-modal"></p>
+                                        <div class="text-end">
+                                            <button type="button" class="btn btn-secondary btn-sm"
+                                                data-bs-dismiss="modal">Non</button>
+                                            <a id="btn-delete" class="btn btn-primary btn-sm">Oui</a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- modal delete -->
+
+                        <!-- modal edit -->
+                        <div class="modal fade" id="modalEdit" tabindex="-1" data-bs-backdrop="static"
+                            data-bs-keyboard="false" role="dialog" aria-labelledby="modalTitleId" aria-hidden="true">
+                            <div class="modal-dialog modal-dialog-scrollable modal-dialog-centered modal-xl"
+                                role="document">
+                                <div class="modal-content">
+                                    <div class="modal-header bg-primary">
+                                        <h5 class="modal-title text-light" id="modalTitleId">
+                                            Media edit
+                                        </h5>
+
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal"
+                                            aria-label="Close"></button>
+                                    </div>
+
+                                    <div class="modal-body">
+                                        <form method="post" id="form-edit" enctype="multipart/form-data">
+                                            <div class="mb-3">
+                                                <label class="form-label">Type</label>
+                                                <input class="form-control" type="text" name="name" />
+                                                <p id="message-name"></p>
+                                            </div>
+
+                                            <!-- select type media -->
+                                            <div class="mb-3">
+                                                <label class="form-label">Type</label>
+                                                <select disabled class="form-select" name="type_id">
+                                                    <option></option>
+                                                </select>
+                                            </div>
+
+                                            <!-- select type input -->
+                                            <div class="mb-3">
+                                                <label class="form-label">Catégorie</label>
+                                                <select class="form-select" id="select-type">
+                                                    <option selected>--Choisissez---</option>
+                                                    <option value="fichier">Fichier</option>
+                                                    <option value="url">Lien</option>
+                                                </select>
+                                                <p id="message-select-type"></p>
+                                            </div>
+                                            <div class="d-flex flex-column" id="parent-media">
+                                                <img class="mx-auto" id="img-media" width="200px">
+                                            </div>
+
+                                            <!-- input file -->
+                                            <div class="mb-3 d-none" id="parent-input-file">
+                                                <label class="form-label">File</label>
+                                                <input class="form-control" name="urlFile" type="file">
+                                                <p id="message-file"></p>
+                                            </div>
+
+                                            <!-- input url -->
+                                            <div class="mb-3 d-none" id="parent-input-url">
+                                                <label class="form-label">Lien</label>
+                                                <input class="form-control" type="text"
+                                                    placeholder="Entrer ici l'url du media" name="url">
+                                                <p id="message-url"></p>
+                                            </div>
+
+                                            <!-- input vignette -->
+                                            <div class="mb-3 d-none" id="parent-input-vignette">
+                                                <label class="form-label">Vignette</label>
+                                                <input class="form-control" id="input-vignette" name="vignetteFile"
+                                                    type="file">
+                                                <input hidden type="text" name="vignette" />
+                                                <p id="message-vignette"></p>
+                                            </div>
+                                            <hr>
+                                            <div class="text-end mt-2">
+                                                <button type="submit" class="btn btn-primary">Mettre à jour</button>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- modal edit -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- content -->
+
+</body>
+<th:block th:replace="~{fragmentsLibrary/script :: scripts}"></th:block>
+<script th:src="@{/vendor/js/menu.js}"></script>
+
+<!-- success message js -->
+<script th:if="${succMsgDelete != null}">
+    document.addEventListener('DOMContentLoaded', function () {
+        var toastEl = document.querySelector('.toast');
+        if (toastEl) {
+            var toast = new bootstrap.Toast(toastEl);
+            toast.show();
+        }
+    });
+</script>
+
+<script th:if="${succMsgUpdate != null}">
+    document.addEventListener('DOMContentLoaded', function () {
+        var toastEl = document.querySelector('.toast');
+        if (toastEl) {
+            var toast = new bootstrap.Toast(toastEl);
+            toast.show();
+        }
+    });
+</script>
+<!-- success message js -->
+
+<script th:inline="javascript">
+    const api_basic_url = 'http://localhost:8080';
+
+    const paginationMediaImage = document.getElementById('pagination-media-image');
+    const paginationMediaAudio = document.getElementById('pagination-media-audio');
+    const paginationMediaVideo = document.getElementById('pagination-media-video');
+
+    const totalImage = document.getElementById('total-image');
+    const totalAudio = document.getElementById('total-audio');
+    const totalVideo = document.getElementById('total-video');
+
+    document.getElementById('nav-image').addEventListener('click', function () {
+        if (totalPageImage > 1) {
+            paginationMediaImage.classList.remove('d-none');
+            paginationMediaAudio.classList.add('d-none');
+            paginationMediaVideo.classList.add('d-none');
+        }
+        totalImage.classList.remove('d-none');
+        totalAudio.classList.add('d-none');
+        totalVideo.classList.add('d-none');
+    })
+
+    document.getElementById('nav-audio').addEventListener('click', function () {
+        if (totalPageAudio > 1) {
+            paginationMediaImage.classList.add('d-none');
+            paginationMediaAudio.classList.remove('d-none');
+            paginationMediaVideo.classList.add('d-none');
+        }
+        totalImage.classList.add('d-none');
+        totalAudio.classList.remove('d-none');
+        totalVideo.classList.add('d-none');
+    })
+
+    document.getElementById('nav-video').addEventListener('click', function () {
+        if (totalPageVideo > 1) {
+            paginationMediaImage.classList.add('d-none');
+            paginationMediaAudio.classList.add('d-none');
+            paginationMediaVideo.classList.remove('d-none');
+        }
+        totalImage.classList.add('d-none');
+        totalAudio.classList.add('d-none');
+        totalVideo.classList.remove('d-none');
+    });
+
+    // ----------------------------form modal--------------------
+    const formEdit = document.getElementById('form-edit');
+
+    const imgMedia = document.getElementById('img-media');
+    const audioMedia = document.createElement('audio');
+    const videoMedia = document.createElement('video');
+    const parentMedia = document.getElementById('parent-media');
+    audioMedia.setAttribute('controls', '');
+    audioMedia.classList.add('mx-auto', 'mt-3');
+    audioMedia.style.width = '300px';
+    videoMedia.setAttribute('controls', '');
+    videoMedia.classList.add('mx-auto', 'mt-3');
+    videoMedia.style.width = '300px';
+
+    const editVignette = document.querySelector('[name="vignette"]');
+
+    const inputName = document.querySelector('[name="name"]');
+    const selectMedia = document.querySelector('[name="type_id"]');
+    const selectType = document.getElementById('select-type');
+    const inputFile = document.querySelector('[name="urlFile"]');
+    const inputVignetteFile = document.querySelector('[name="vignetteFile"]');
+    const inputUrl = document.querySelector('[name="url"]');
+
+    const parentInputFile = document.getElementById('parent-input-file');
+    const parentInputUrl = document.getElementById('parent-input-url');
+    const parentInputVignetteFile = document.getElementById('parent-input-vignette');
+
+    //message
+    const messageName = document.getElementById('message-name');
+    const messageSelectType = document.getElementById('message-select-type');
+    const messageFile = document.getElementById('message-file');
+    const messageUrl = document.getElementById('message-url');
+    const messageVignette = document.getElementById('message-vignette');
+
+    const btnSubmit = document.querySelector('[type="submit"]');
+
+    //extension name
+    const extensionAudio = ['.mp3', '.mpeg', '.mpga', '.m4p', '.aac', '.ogg', '.oga', '.wav'];
+    const extensionVideo = ['.mp4', '.m4v', '.mov'];
+    const extensionImage = ['.jpeg', '.png', '.jpg', '.jfif', '.gif', '.bmp', '.webp', '.tif'];
+
+    validMessage(messageName);
+    inputName.addEventListener('input', function () {
+        if (inputName.value.trim() !== '') validMessage(messageName);
+        else errorMessage(messageName, 'Veuiller inserer nom du media')
+    })
+
+    var selectedMedia = '';
+    var selectedType = '';
+
+    document.getElementById('modalEdit').addEventListener('show.bs.modal', function (event) {
+
+        const button = event.relatedTarget;
+        const id = button.getAttribute('data-id');
+
+        getMediaImageById(id).then(res => {
+            inputName.value = res.name;
+            inputUrl.value = res.url;
+            editVignette.value = res.vignette;
+            mediaType = res.mediaType;
+
+            const url = res.url;
+            const vignette = res.vignette;
+
+            var selectedMedia = mediaType.toLowerCase();
+
+            removeAllChildPreviewMedia();
+            reset();
+            messageSelectType.innerHTML = '';
+
+            if (url) validMessage(messageUrl);
+
+            messageVignette.innerHTML = '';
+            messageFile.innerHTML = '';
+            selectType.options.selectedIndex = 0;
+
+            if (mediaType === "IMAGE") {
+                selectMedia.options[selectMedia.selectedIndex].textContent = "Image";
+                imgMedia.src = url;
+            } else if (mediaType === "AUDIO") {
+                selectMedia.options[selectMedia.selectedIndex].textContent = "Audio";
+                imgMedia.src = vignette;
+                audioMedia.innerHTML = `<source src=${url.toString()} type="audio/mpeg">`;
+                parentMedia.appendChild(audioMedia);
+            } else if (mediaType === "VIDEO") {
+                selectMedia.options[selectMedia.selectedIndex].textContent = "Video";
+                imgMedia.src = vignette;
+                videoMedia.innerHTML = `<source src=${url} type="video/mp4">`;
+                parentMedia.appendChild(videoMedia);
+            }
+
+            selectType.addEventListener('input', function () {
+                if (selectType.options.selectedIndex != 0) validMessage(messageSelectType)
+                else errorMessage(messageSelectType, 'Veuillez selectionner type d\'insertion!');
+
+                messageFile.innerHTML = '';
+                messageVignette.innerHTML = '';
+                reset();
+
+                if (this.value === 'url') {
+                    if (selectedMedia == 'image')
+                        parentInputUrl.classList.remove('d-none');
+                    else if (selectedMedia == 'audio' || selectedMedia == 'video') {
+                        parentInputUrl.classList.remove('d-none');
+                        parentInputVignetteFile.classList.remove('d-none');
+                    }
+                } else if (this.value === 'fichier') {
+                    if (selectedMedia == 'image')
+                        parentInputFile.classList.remove('d-none');
+                    else if (selectedMedia == 'audio' || selectedMedia == 'video') {
+                        parentInputFile.classList.remove('d-none');
+                        parentInputVignetteFile.classList.remove('d-none');
+                    }
+                }
+            });
+
+            inputFile.addEventListener('input', function () {
+                if (selectedMedia == 'image') {
+                    if (checkInputFile(inputFile, extensionImage))
+                        validMessage(messageFile);
+                    else
+                        errorMessage(messageFile, 'Veuillez inserer type image')
+                }
+                else if (selectedMedia == 'audio') {
+                    if (checkInputFile(inputFile, extensionAudio))
+                        validMessage(messageFile);
+                    else
+                        errorMessage(messageFile, 'Veuillez inserer type audio')
+                }
+                else if (selectedMedia == 'video') {
+                    if (checkInputFile(inputFile, extensionVideo))
+                        validMessage(messageFile);
+                    else
+                        errorMessage(messageFile, 'Veuillez inserer type video')
+                }
+            });
+
+            inputVignetteFile.addEventListener('input', function () {
+                if (checkInputFile(inputVignetteFile, extensionImage))
+                    validMessage(messageVignette);
+                else
+                    errorMessage(messageVignette, 'Veuillez inserer type image')
+            });
+
+            inputUrl.addEventListener('input', function () {
+                if (selectedMedia == 'audio' || selectedMedia == 'video') {
+                    if (checkInputIsYoutube(this)) {
+                        if (this.value.startsWith('https://www.youtube.com/watch?v=')) validMessage(messageUrl);
+                        else errorMessage(messageUrl, 'Youtube invalid');
+                    } else {
+                        if (this.value.length > 1) validMessage(messageUrl);
+                        else errorMessage(messageUrl, 'Veuiller remplir url')
+                    }
+                } else {
+                    if (this.value.length > 1) validMessage(messageUrl);
+                    else errorMessage(messageUrl, 'Veuiller remplir url')
+                }
+            });
+
+            formEdit.action = `/admin/edit-media/${id}`;
+
+        });
+    });
+
+
+    function errorMessage(messageHTMLElement, message) {
+        messageHTMLElement.innerHTML = `<i class="bi bi-exclamation-circle"></i> ${message}`;
+        messageHTMLElement.style.color = 'var(--bs-danger)';
+    }
+
+    function validMessage(messageHTMLElement) {
+        messageHTMLElement.innerHTML = '<i class="bi bi-check-circle"></i> valid', 'var(--bs-success)';
+        messageHTMLElement.style.color = 'var(--bs-success)';
+    }
+
+    function checkInputIsYoutube(input) {
+        return input.value.match('www.youtube.com');
+    }
+
+    function extractYouTubeVideoId(url) {
+        var match = url.match(
+            /(?:youtube\.com\/(?:[^\/\n\s]+\/\S+\/|(?:v|e(?:mbed)?)\/|\S*?[?&]v=)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+        return match ? match[1] : null;
+    }
+
+    function checkInputFile(input, extension) {
+        var isValid = false;
+        for (let ex of extension) {
+            if (input.value.toLowerCase().endsWith(ex)) {
+                isValid = true;
+                break;
+            }
+        }
+        return isValid;
+    }
+
+    function reset() {
+        btnSubmit.setAttribute('disabled', '');
+
+        parentInputFile.classList.add('d-none');
+        parentInputVignetteFile.classList.add('d-none');
+        parentInputUrl.classList.add('d-none');
+        inputFile.value = null;
+        inputVignetteFile.value = null;
+    }
+
+    function removeAllChildPreviewMedia() {
+        if (parentMedia.contains(audioMedia)) {
+            parentMedia.removeChild(audioMedia);
+        }
+        if (parentMedia.contains(videoMedia)) {
+            parentMedia.removeChild(videoMedia);
+        }
+    }
+
+    document.getElementById('modalDelete').addEventListener('show.bs.modal', function (event) {
+        const mediaId = event.relatedTarget.getAttribute('data-id');
+        getMediaImageById(mediaId).then(res => {
+            document.getElementById('btn-delete').setAttribute('href', `/admin/delete-media/${mediaId}`);
+            document.getElementById('message-modal').innerHTML = `Voulez-vous supprimer <span class="text-primary fw-bold">${res.name}</span> ?`;
+        });
+    });
+
+    // ---------------------fetch media image-------------------- 
+    var currentPageImage = 0;
+    var currentPageAudio = 0;
+    var currentPageVideo = 0;
+    var totalPageImage = 1;
+    var totalPageAudio = 1;
+    var totalPageVideo = 1;
+
+
+    async function getMediaImageById(id) {
+        try {
+            const response = await fetch(`${api_basic_url}/admin/media/${id}`);
+            const mediaImage = await response.json();
+            return mediaImage;
+        } catch (e) {
+            console.log(e)
+        }
+    }
+
+    //-------------------------------------Media image-------------------------------------
+    function loadPageImage(page) {
+        if (page < 0 || page >= totalPageImage) return;
+
+        fetch(`${api_basic_url}/admin/media-image-paginate?page=${page}&size=10`)
+            .then(res => res.json())
+            .then(data => {
+                const tbody = document.getElementById("mediaImageTable");
+                tbody.innerHTML = "";
+
+                data.content.forEach(media => {
+                    const row = `<tr>
+                    <td>${media.name}</td>
+                    <td>
+                        <div class="d-flex gap-3 justify-content-center">
+                            <span class="bi bi-pencil text-primary" type="button" data-id=${media.id} data-bs-toggle="modal" data-bs-target="#modalEdit"></span>
+                            <span class="bi bi-trash text-danger" data-id=${media.id} data-bs-toggle="modal"
+                            data-bs-target="#modalDelete"></span>
+                        </div>
+                    </td>
+                </tr>`;
+                    tbody.insertAdjacentHTML("beforeend", row);
+                });
+
+                currentPageImage = data.number;
+                totalPageImage = data.totalPages;
+
+                renderPaginationMediaImage();
+            });
+    }
+
+    function renderPaginationMediaImage() {
+        paginationMediaImage.innerHTML = "";
+
+        function addPageMediaImage(number, label = number + 1, active = false, disabled = false) {
+            const li = document.createElement("li");
+            li.className = `page-item ${active ? "active" : ""} ${disabled ? "disabled" : ""}`;
+            const a = document.createElement("a");
+            a.className = "page-link";
+            a.href = "#";
+            a.innerText = label;
+            a.addEventListener("click", (e) => {
+                e.preventDefault();
+                if (!disabled && currentPageImage !== number) loadPageImage(number);
+            });
+            li.appendChild(a);
+            paginationMediaImage.appendChild(li);
+        }
+
+        // Previous
+        addPageMediaImage(currentPageImage - 1, "précédent", false, currentPageImage === 0);
+
+        const range = getPageRange(currentPageImage, totalPageImage);
+
+        if (!range.includes(0)) {
+            addPageMediaImage(0);
+            if (range[0] > 1) {
+                const li = document.createElement("li");
+                li.className = "page-item disabled";
+                li.innerHTML = `<span class="page-link">...</span>`;
+                paginationMediaImage.appendChild(li);
+            }
+        }
+
+        range.forEach(i => addPageMediaImage(i, i + 1, i === currentPageImage));
+
+        if (!range.includes(totalPageImage - 1)) {
+            if (range[range.length - 1] < totalPageImage - 2) {
+                const li = document.createElement("li");
+                li.className = "page-item disabled";
+                li.innerHTML = `<span class="page-link">...</span>`;
+                paginationMediaImage.appendChild(li);
+            }
+            addPageMediaImage(totalPageImage - 1);
+        }
+
+        // Next
+        addPageMediaImage(currentPageImage + 1, "suivant", false, currentPageImage >= totalPageImage - 1);
+    }
+
+    document.addEventListener("DOMContentLoaded", () => loadPageImage(0));
+    //-------------------------------------Media audio-------------------------------------
+    function loadPageAudio(page) {
+        if (page < 0 || page >= totalPageAudio) return;
+
+        fetch(`${api_basic_url}/admin/media-audio-paginate?page=${page}&size=10`)
+            .then(res => res.json())
+            .then(data => {
+                const tbody = document.getElementById("mediaAudioTable");
+                tbody.innerHTML = "";
+
+                data.content.forEach(media => {
+                    const row = `<tr>
+                    <td>${media.name}</td>
+                    <td>
+                        <div class="d-flex gap-3 justify-content-center">
+                            <span class="bi bi-pencil text-primary" type="button" data-id=${media.id} data-bs-toggle="modal" data-bs-target="#modalEdit"></span>
+                            <span class="bi bi-trash text-danger" data-id=${media.id} data-bs-toggle="modal"
+                            data-bs-target="#modalDelete"></span>
+                        </div>
+                    </td>
+                </tr>`;
+                    tbody.insertAdjacentHTML("beforeend", row);
+                });
+
+                currentPageAudio = data.number;
+                totalPageAudio = data.totalPages;
+
+                renderPaginationAudio();
+            });
+    }
+
+    function renderPaginationAudio() {
+        paginationMediaAudio.innerHTML = "";
+
+        function addPageMediaAudio(number, label = number + 1, active = false, disabled = false) {
+            const li = document.createElement("li");
+            li.className = `page-item ${active ? "active" : ""} ${disabled ? "disabled" : ""}`;
+            const a = document.createElement("a");
+            a.className = "page-link";
+            a.href = "#";
+            a.innerText = label;
+            a.addEventListener("click", (e) => {
+                e.preventDefault();
+                if (!disabled && currentPageAudio !== number) loadPageAudio(number);
+            });
+            li.appendChild(a);
+            paginationMediaAudio.appendChild(li);
+        }
+
+        // Previous
+        addPageMediaAudio(currentPageAudio - 1, "précédent", false, currentPageAudio === 0);
+
+        const range = getPageRange(currentPageAudio, totalPageAudio);
+
+        if (!range.includes(0)) {
+            addPageMediaAudio(0);
+            if (range[0] > 1) {
+                const li = document.createElement("li");
+                li.className = "page-item disabled";
+                li.innerHTML = `<span class="page-link">...</span>`;
+                paginationMediaAudio.appendChild(li);
+            }
+        }
+
+        range.forEach(i => addPageMediaAudio(i, i + 1, i === currentPageAudio));
+
+        if (!range.includes(totalPageAudio - 1)) {
+            if (range[range.length - 1] < totalPageAudio - 2) {
+                const li = document.createElement("li");
+                li.className = "page-item disabled";
+                li.innerHTML = `<span class="page-link">...</span>`;
+                paginationMediaAudio.appendChild(li);
+            }
+            addPageMediaAudio(totalPageAudio - 1);
+        }
+
+        // Next
+        addPageMediaAudio(currentPageAudio + 1, "suivant", false, currentPageAudio >= totalPageAudio - 1);
+    }
+
+    document.addEventListener("DOMContentLoaded", () => loadPageAudio(0));
+    
+    //-------------------------------------Media video-------------------------------------
+    function loadPageVideo(page) {
+        if (page < 0 || page >= totalPageVideo) return;
+
+        fetch(`${api_basic_url}/admin/media-video-paginate?page=${page}&size=10`)
+            .then(res => res.json())
+            .then(data => {
+                const tbody = document.getElementById("mediaVideoTable");
+                tbody.innerHTML = "";
+
+                data.content.forEach(media => {
+                    const row = `<tr>
+                    <td>${media.name}</td>
+                    <td>
+                        <div class="d-flex gap-3 justify-content-center">
+                            <span class="bi bi-pencil text-primary" type="button" data-id=${media.id} data-bs-toggle="modal" data-bs-target="#modalEdit"></span>
+                            <span class="bi bi-trash text-danger" data-id=${media.id} data-bs-toggle="modal"
+                            data-bs-target="#modalDelete"></span>
+                        </div>
+                    </td>
+                </tr>`;
+                    tbody.insertAdjacentHTML("beforeend", row);
+                });
+
+                currentPageVideo = data.number;
+                totalPageVideo = data.totalPages;
+
+                renderPaginationMediaVideo();
+            });
+    }
+
+    function renderPaginationMediaVideo() {
+        paginationMediaVideo.innerHTML = "";
+
+        function addPageMediaVideo(number, label = number + 1, active = false, disabled = false) {
+            const li = document.createElement("li");
+            li.className = `page-item ${active ? "active" : ""} ${disabled ? "disabled" : ""}`;
+            const a = document.createElement("a");
+            a.className = "page-link";
+            a.href = "#";
+            a.innerText = label;
+            a.addEventListener("click", (e) => {
+                e.preventDefault();
+                if (!disabled && currentPageVideo !== number) loadPageVideo(number);
+            });
+            li.appendChild(a);
+            paginationMediaVideo.appendChild(li);
+        }
+
+        // Previous
+        addPageMediaVideo(currentPageVideo - 1, "précédent", false, currentPageVideo === 0);
+
+        const range = getPageRange(currentPageVideo, totalPageVideo);
+
+        if (!range.includes(0)) {
+            addPageMediaVideo(0);
+            if (range[0] > 1) {
+                const li = document.createElement("li");
+                li.className = "page-item disabled";
+                li.innerHTML = `<span class="page-link">...</span>`;
+                paginationMediaVideo.appendChild(li);
+            }
+        }
+
+        range.forEach(i => addPageMediaVideo(i, i + 1, i === currentPageVideo));
+
+        if (!range.includes(totalPageVideo - 1)) {
+            if (range[range.length - 1] < totalPageVideo - 2) {
+                const li = document.createElement("li");
+                li.className = "page-item disabled";
+                li.innerHTML = `<span class="page-link">...</span>`;
+                paginationMediaVideo.appendChild(li);
+            }
+            addPageMediaVideo(totalPageVideo - 1);
+        }
+
+        // Next
+        addPageMediaVideo(currentPageVideo + 1, "suivant", false, currentPageVideo >= totalPageVideo - 1);
+    }
+
+    document.addEventListener("DOMContentLoaded", () => loadPageVideo(0));
+
+    //-------------------------------------------------------------------------------------
+    function getPageRange(current, total) {
+        const delta = 2;
+        const range = [];
+
+        const start = Math.max(1, current - delta);
+        const end = Math.min(total - 2, current + delta);
+
+        for (let i = start; i <= end; i++) {
+            range.push(i);
+        }
+
+        return range;
+    }
+
+</script>
+
+</html>

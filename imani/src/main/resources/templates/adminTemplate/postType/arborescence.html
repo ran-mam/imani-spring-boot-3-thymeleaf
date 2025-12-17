@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" data-theme="theme-default" data-assets-path="@{/assets/}">
+
+<head>
+    <title>Post</title>
+    <th:block th:replace="~{fragmentsLibrary/head :: heads}"></th:block>
+    <link rel="stylesheet" th:href="@{/vendor/css/menu.css}" />
+
+</head>
+<style>
+    .accordion-button:not(.collapsed) {
+        font-weight: bold;
+        background-color: transparent;
+    }
+
+    .accordion-button.no-arrow-icon::after {
+        background-image: none !important;
+    }
+
+    .submenu-accordion:not(:first-child) {
+        padding-bottom: 1.5rem;
+    }
+</style>
+
+<body>
+    <div id="navbar" class="navbar navbar-light bg-white">
+        <div class="container-fluid">
+            <!-- header -->
+            <th:block th:replace="~{/adminTemplate/fragments/header :: header}"></th:block>
+            <!-- header -->
+
+            <!-- menu offcanvas -->
+            <th:block th:replace="~{/adminTemplate/fragments/menu :: menu}"></th:block>
+            <!-- menu offcanvas -->
+        </div>
+    </div>
+
+    <!-- content -->
+    <div id="main-content">
+        <!-- success message -->
+        <div th:if="${succMsgDelete != null}" class="toast-container position-fixed bottom-0 end-0 p-3">
+            <div class="toast align-items-center text-bg-success border-0" role="alert"
+                th:classappend="${succMsgDelete} ? 'show' : ''" aria-live="assertive" aria-atomic="true">
+                <div class="d-flex">
+                    <div class="toast-body" th:text="${succMsgDelete}"></div>
+                    <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"
+                        aria-label="Close"></button>
+                </div>
+            </div>
+        </div>
+        <!-- success message -->
+
+        <!-- postType -->
+        <div class="card border-0 shadow mb-4">
+            <div class="card-header bg-primary text-light">
+                <h3>Post type non selectionné</h3>
+            </div>
+            <div class="card-body bg-light">
+                <table class="table">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Nom du potType</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="postType : ${postTypes.content}">
+                            <td th:text="${postType.name}"></td>
+                            <td>
+                                <!-- <p hidden th:text="${postType.id}"></p>
+                                <button id="btn-add" class="btn btn-sm" data-bs-toggle="modal"
+                                    data-bs-target="#modalAddMenu" onclick="addMenu(event)">Ajouter</button> -->
+                                <button th:attr="data-id=${postType.id},data-name=${postType.name}" id="btn-add"
+                                    class="btn btn-sm" data-bs-toggle="modal" data-bs-target="#modalAddMenu"
+                                    onclick="addMenu(this)">Ajouter</button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="card-footer">
+                <!-- pagination -->
+                <div th:if="${totalPages > 1}" class="d-flex justify-content-center mt-4">
+                    <nav>
+                        <ul class="pagination">
+                            <li class="page-item" th:classappend="${postTypes.first} ? 'disabled'">
+                                <a class="page-link" th:href="@{/admin/menu(page=${currentPage - 1})}">précédent</a>
+                            </li>
+
+                            <li class="page-item" th:each="pageNum : ${pageNumbers}"
+                                th:classappend="${pageNum == currentPage} ? 'active'">
+
+                                <span th:if="${pageNum == -1 || pageNum == -2}">...</span>
+
+                                <a class="page-link" th:if="${pageNum != -1 && pageNum != -2}"
+                                    th:href="@{/admin/menu(page=${pageNum})}" th:text="${pageNum + 1}">1</a>
+                            </li>
+
+                            <li class="page-item" th:classappend="${postTypes.last} ? 'disabled'">
+                                <a class="page-link" th:href="@{/admin/menu(page=${currentPage + 1})}">suivant</a>
+                            </li>
+                        </ul>
+                    </nav>
+                </div>
+                <!-- pagination -->
+            </div>
+        </div>
+
+
+        <!-- modal add menu -->
+        <div class="modal fade" id="modalAddMenu" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false"
+            role="dialog" aria-labelledby="modalTitleId" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-scrollable modal-dialog-centered modal-lg" role="document">
+                <div class="modal-content">
+                    <div class="modal-header py-2 bg-primary text-light">
+                        <h5 class="modal-title" id="modalTitleId">
+                            Ajouter menu
+                        </h5>
+                    </div>
+                    <div class="modal-body" id="modal-body">
+                        Voulez vous ajouter ce post type dans menu ?
+                    </div>
+                    <div class="modal-footer" id="modal-footer">
+                        <form th:action="@{/admin/menu}" method="post">
+                            <input hidden type="text" name="postType.id" id="input-postTypeId">
+                            <button type="submit" class="btn btn-primary">Oui</button>
+                        </form>
+                        <button type="button" class="btn btn-danger" data-bs-dismiss="modal"
+                            aria-label="Close">Non</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- modal add menu -->
+
+        <!-- modal add menu child -->
+        <div class="modal fade" id="modalAddMenuChild" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false"
+            role="dialog" aria-labelledby="modalAddMenuChild" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-scrollable modal-dialog-centered modal-lg" role="document">
+                <div class="modal-content">
+                    <div class="modal-header bg-primary text-light">
+                        <h5 class="modal-title" id="modalAddMenuChild">
+                            Ajouter menu enfant
+                        </h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <form th:action="@{/admin/menu}" method="post">
+                        <!-- parent menu -->
+                        <input hidden name="menuParent">
+                        <!-- parent menu -->
+                        <div class="modal-body" id="modal-body">
+                            <ul class="list-group" th:each="postType : ${postTypes_list}">
+                                <li class="list-group-item border-0">
+                                    <input class="form-check-input me-1" type="radio" th:value="${postType.id}"
+                                        name="postType.id" id="firstCheckbox">
+                                    <label class="form-check-label" th:text="${postType.name}"></label>
+                                </li>
+                            </ul>
+                        </div>
+                        <div class="modal-footer" id="modal-footer">
+                            <!-- pagination -->
+
+                            <!-- pagination -->
+                            <button class="btn btn-danger" type="button" data-bs-dismiss="modal"
+                                aria-label="Close">Annuler</button>
+                            <button class="btn btn-primary" type="submit">Enregistrer</button>
+                        </div>
+                    </form>
+
+                </div>
+            </div>
+        </div>
+        <!-- modal add menu child -->
+
+        <!-- modal delete menu child or parent -->
+        <div class="modal fade" id="modalDeleteMenuChild" tabindex="-1" data-bs-backdrop="static"
+            data-bs-keyboard="false" role="dialog" aria-labelledby="modalDeleteMenuChild" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-scrollable modal-dialog-centered modal-lg" role="document">
+                <div class="modal-content">
+                    <div class="modal-header bg-primary text-light">
+                        <h5 class="modal-title" id="modalDeleteMenuChild">
+                            Supprimer menu
+                        </h5>
+                    </div>
+                    <div class="modal-body">
+                        <p id="message-modal"></p>
+                        <div class="text-end">
+                            <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Non</button>
+                            <a id="btn-delete" class="btn btn-primary btn-sm">Oui</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- modal delete menu child or parent -->
+
+        <!-- postType -->
+        <div class="card border-0 shadow bg-light pb-4">
+            <div class="card-header bg-primary text-light">
+                <h3>Menu arborescence</h3>
+            </div>
+            <div class="card-body">
+                <!-- acceuil -->
+                <div class="accordion accordion-flush mt-3" id="accordion-menu-acceuil">
+                    <div class="accordion-item border-0 shadow">
+                        <h2 class="accordion-header" id="flush-headingOne">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                                data-bs-target="#flush-collapseOne" aria-expanded="true"
+                                aria-controls="flush-collapseOne">
+                                Acceuil
+                            </button>
+                        </h2>
+                        <div id="flush-collapseOne" class="accordion-collapse collapse"
+                            aria-labelledby="flush-headingOne" data-bs-parent="#accordionFlushExample">
+                            <div class="accordion-body">
+                                <div class="card border-0 shadow p-3 mb-2" th:each="menu : ${menusAcceuil}"
+                                    th:text="${menu.name}">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- acceuil -->
+            </div>
+            <hr class="m-1">
+            <!--  menu -->
+            <div th:each="menu : ${menus}">
+                <th:block th:replace="~{/adminTemplate/postType/menuArborescence :: menu_arborescence}"></th:block>
+            </div>
+            <!-- / menu -->
+        </div>
+    </div>
+</body>
+<th:block th:replace="~{fragmentsLibrary/script :: scripts}"></th:block>
+<script th:src="@{/vendor/js/menu.js}"></script>
+
+<!-- success message js -->
+<script th:if="${succMsgDelete != null}">
+    document.addEventListener('DOMContentLoaded', function () {
+        var toastEl = document.querySelector('.toast');
+        if (toastEl) {
+            var toast = new bootstrap.Toast(toastEl);
+            toast.show();
+        }
+    });
+</script>
+<!-- success message js -->
+
+<script>
+    const namePostType = document.createElement('div');
+
+    namePostType.classList.add('fw-bold');
+    namePostType.classList.add('text-primary');
+
+    function addMenu(button) {
+        const postTypeId = button.getAttribute("data-id");
+        const postTypeName = button.getAttribute("data-name");
+        document.getElementById('input-postTypeId').value = postTypeId;
+        namePostType.innerHTML = postTypeName;
+        document.getElementById('modal-body').appendChild(namePostType);
+    }
+
+    function addChildMenu(button) {
+        const menuId = button.getAttribute("data-id");
+        document.querySelector('[name="menuParent"]').value = menuId;
+    }
+
+    // modal delete
+    document.getElementById('modalDeleteMenuChild').addEventListener('show.bs.modal', function (event) {
+        const menuId = event.relatedTarget.getAttribute('data-id');
+        const menuName = event.relatedTarget.getAttribute('data-name');
+        document.getElementById('btn-delete').setAttribute('href', `/admin/delete-menu/${menuId}`);
+        document.getElementById('message-modal').innerHTML = `Voulez-vous supprimer menu <span class="text-primary fw-bold">${menuName}</span> ?`;
+    });
+</script>
+
+</html>

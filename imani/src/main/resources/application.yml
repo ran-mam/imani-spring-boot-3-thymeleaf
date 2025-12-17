@@ -1,0 +1,59 @@
+####################### for mysql
+spring:
+    messages:
+        basename: messages
+    application:
+        name: springjavabackend
+    datasource:
+        url: jdbc:mysql://localhost:3306/imani
+        username: root
+        password: 13241529
+        driver-class-name: com.mysql.cj.jdbc.Driver
+    jpa:
+        #properties:    ! WARNING FOR YML
+        hibernate:
+            ddl-auto: update
+        show-sql: true
+    servlet:
+        multipart:
+            max-request-size: 100MB
+            max-file-size: 100MB    
+            
+    main:
+        allow-circular-references: true
+
+server:
+    tomcat:
+        max-part-count: 25
+
+upload:
+    directory: src/main/resources/static
+
+########################### for postgresql
+# spring:
+#     messages:
+#         basename: messages
+#     application:
+#         name: springjavabackend
+#     datasource:
+#         url: jdbc:postgresql://localhost:5432/imani
+#         username: postgres
+#         password: 1324
+#         driver-class-name: org.postgresql.Driver
+#     jpa:
+#         #properties:    ! WARNING FOR YML
+#         hibernate:
+#             ddl-auto: update
+#         show-sql: true
+#         properties:
+#             hibernate:
+#                 format_sql: false
+#     servlet:
+#         multipart:
+#             max-file-size: 1000MB
+#             max-request-size: 1000MB
+#     main:
+#         allow-circular-references: true
+
+# upload:
+#     directory: src/main/resources/static
